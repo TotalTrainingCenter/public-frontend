@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { siteConfig } from '@variables/site'
+import type { AppPlatform } from '@variables/site'
+import { organizationId, siteConfig } from '@variables/site'
 import { useSeo } from '@/composables/useSeo'
 
 const { t } = useI18n()
@@ -18,10 +19,18 @@ const installSteps = computed(() => ([
   t('download.install3'),
 ]))
 
-/** 준비 중인 플랫폼. 출시되면 Mac 카드처럼 링크를 단다. */
-const upcoming = computed(() => ([
-  { key: 'android', icon: 'tabler-brand-android', title: t('download.androidTitle'), status: t('download.preparing'), body: t('download.androidBody') },
-]))
+/** 준비 중인 플랫폼. 출시 상태는 siteConfig.apps 에서 읽는다 — 출시되면 그 값을 바꾸고 위 카드처럼 링크를 단다. */
+const UPCOMING_TEXT: Partial<Record<AppPlatform, { icon: string; titleKey: string; bodyKey: string }>> = {
+  android: { icon: 'tabler-brand-android', titleKey: 'download.androidTitle', bodyKey: 'download.androidBody' },
+}
+
+const upcoming = computed(() => (Object.keys(siteConfig.apps) as AppPlatform[])
+  .filter(key => siteConfig.apps[key].status === 'preparing' && UPCOMING_TEXT[key])
+  .map(key => {
+    const text = UPCOMING_TEXT[key]!
+
+    return { key, icon: text.icon, title: t(text.titleKey), status: t('download.preparing'), body: t(text.bodyKey) }
+  }))
 
 /** SHA-256 복사 결과. 클립보드 권한이 없거나 http 환경이면 실패한다 — 그때는 직접 선택하도록 안내한다. */
 const copyState = ref<'idle' | 'copied' | 'failed'>('idle')
@@ -48,18 +57,45 @@ onBeforeUnmount(() => clearTimeout(copyTimer))
 useSeo({
   title: t('download.title'),
   description: t('download.seoDesc'),
-  jsonLd: {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    'name': `${siteConfig.name} (${siteConfig.shortName})`,
-    'operatingSystem': 'macOS',
-    'applicationCategory': 'LifestyleApplication',
-    'softwareVersion': mac.version,
-    'downloadUrl': mac.url,
-    'fileSize': `${macSizeMb}MB`,
-    'inLanguage': 'ko-KR',
-    'url': `${siteConfig.url}/download`,
-  },
+
+  /*
+   * 앱마다 하나씩. 출시된(available) 앱만 싣는다 — 준비 중인 앱을 구조화 데이터에 넣으면 AI 가 받을 수 있는 앱으로 인용한다.
+   * 가격은 화면 표시와 같은 무료(0원). 운영 주체는 홈 Organization 의 @id 를 가리킨다.
+   */
+  jsonLd: [
+    ...(ios.status === 'available'
+      ? [{
+          '@context': 'https://schema.org',
+          '@type': 'MobileApplication',
+          'name': `${siteConfig.name} (${siteConfig.shortName})`,
+          'operatingSystem': `iOS ${ios.minOs}+`,
+          'applicationCategory': 'LifestyleApplication',
+          'softwareVersion': ios.version,
+          'downloadUrl': ios.url,
+          'installUrl': ios.url,
+          'inLanguage': 'ko-KR',
+          'url': `${siteConfig.url}/download`,
+          'offers': { '@type': 'Offer', 'price': 0, 'priceCurrency': 'KRW' },
+          'publisher': { '@id': organizationId },
+        }]
+      : []),
+    ...(mac.status === 'available'
+      ? [{
+          '@context': 'https://schema.org',
+          '@type': 'SoftwareApplication',
+          'name': `${siteConfig.name} (${siteConfig.shortName})`,
+          'operatingSystem': 'macOS',
+          'applicationCategory': 'LifestyleApplication',
+          'softwareVersion': mac.version,
+          'downloadUrl': mac.url,
+          'fileSize': `${macSizeMb}MB`,
+          'inLanguage': 'ko-KR',
+          'url': `${siteConfig.url}/download`,
+          'offers': { '@type': 'Offer', 'price': 0, 'priceCurrency': 'KRW' },
+          'publisher': { '@id': organizationId },
+        }]
+      : []),
+  ],
 })
 </script>
 

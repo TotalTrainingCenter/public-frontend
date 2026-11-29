@@ -47,21 +47,34 @@ export const siteConfig = {
 
   /**
    * 앱 내려받기(/download).
+   *
+   * ⚠️ 앱 출시 상태의 단일 출처다. 홈 안내 문장·다운로드 화면·llms.txt·구조화 데이터가 모두 status 를 읽는다.
+   *    출시 상태가 바뀌면 이 값만 바꾼다. 문장을 손으로 고치면 화면마다 어긋나고, AI 검색이 어긋난 문장을 그대로 인용한다.
    * ℹ️ 맥 설치 파일 주소는 판이 바뀌어도 그대로인 고정 링크다. 새 판을 올리면 version·크기·sha256 만 바꾼다.
+   * ℹ️ 순서가 곧 화면 표시 순서다.
    */
   apps: {
+    /** iPhone 앱(App Store). 아이패드에서도 돌지만 아이폰 화면을 키운 것이라 안내는 iPhone 으로만 한다. */
+    ios: {
+      label: 'iPhone',
+      status: 'available',
+      url: 'https://apps.apple.com/kr/app/id6823595030',
+      version: '1.0.3',
+      minOs: '17.0',
+    },
+
     mac: {
+      label: 'Mac',
+      status: 'available',
       url: 'https://training-center.org/downloads/mac/TTC.dmg',
       version: '1.0.3',
       sizeBytes: 92_262_669,
       sha256: 'cd775bca3e72dd43c40b16032a141c8a6cdffb6c8fe79d97062b5b9373fa053a',
     },
 
-    /** iPhone 앱(App Store). 아이패드에서도 돌지만 아이폰 화면을 키운 것이라 안내는 iPhone 으로만 한다. */
-    ios: {
-      url: 'https://apps.apple.com/kr/app/id6823595030',
-      version: '1.0.3',
-      minOs: '17.0',
+    android: {
+      label: 'Android',
+      status: 'preparing',
     },
   },
 
@@ -79,6 +92,24 @@ export const siteConfig = {
     naverCafe: '',
   },
 } as const
+
+/**
+ * 구조화 데이터에서 운영 주체(Organization)를 가리키는 고유 식별자.
+ * 홈의 Organization 에 이 @id 를 주고, 다른 페이지의 publisher·provider 는 이 값을 가리킨다.
+ * AI 검색이 여러 페이지의 운영 주체를 하나로 묶어 이해하게 하려는 것이다.
+ */
+export const organizationId = `${siteConfig.url}/#organization`
+
+/** 앱 출시 상태. available = 내려받을 수 있음, preparing = 준비 중. */
+export type AppStatus = 'available' | 'preparing'
+
+export type AppPlatform = keyof typeof siteConfig.apps
+
+/** 출시 상태별 플랫폼 이름(표시 순서대로). 안내 문장을 손으로 쓰지 않고 이 값으로 만든다. */
+export const appLabelsByStatus = (status: AppStatus): string[] =>
+  (Object.values(siteConfig.apps) as { label: string; status: AppStatus }[])
+    .filter(app => app.status === status)
+    .map(app => app.label)
 
 export interface NavItem {
 

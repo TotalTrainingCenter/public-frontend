@@ -175,7 +175,8 @@
     "whyTogetherTitle": "ひとりではない記録",
     "downloadHeadingA": "アプリ",
     "downloadHeadingB": "ダウンロード",
-    "downloadLead": "総合トレーニングセンターがMacアプリでも使えるようになりました。iPhone・Androidアプリも準備中です。",
+    "downloadLeadAvailable": "総合トレーニングセンターは{apps}アプリで利用できます。",
+    "downloadLeadPreparing": "{apps}アプリは準備中です。",
     "downloadCta": "ダウンロードページへ"
   },
   "language": {

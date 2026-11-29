@@ -175,7 +175,8 @@
     "whyTogetherTitle": "Not on your own",
     "downloadHeadingA": "Get",
     "downloadHeadingB": "the app",
-    "downloadLead": "Total Training Center is now available as a Mac app. iPhone and Android apps are on the way.",
+    "downloadLeadAvailable": "Total Training Center is available on {apps}.",
+    "downloadLeadPreparing": "The {apps} app is on the way.",
     "downloadCta": "Go to downloads"
   },
   "language": {
