@@ -12,7 +12,7 @@ import { stories } from '../src/@variables/stories.js'
 // eslint-disable-next-line import/extensions
 import { getRoutes } from './routes.mjs'
 // eslint-disable-next-line import/extensions
-import { gitLastmod, latestDate } from './git-lastmod.mjs'
+import { routeLastmod } from './git-lastmod.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = process.env.SITEMAP_OUT_DIR ?? resolve(root, 'dist')
@@ -27,8 +27,7 @@ const routes = allRoutes.filter(route => !route.excludeFromSitemap)
  * 실제 수정일. 내용 날짜(공개 API 수정 시각 등)와 화면 파일의 git 변경일 중 늦은 쪽.
  * ⚠️ 둘 다 없으면 lastmod 를 뺀다. 빌드한 날짜로 채우면 배포마다 전부 '오늘 바뀜'이 돼 검색엔진이 믿지 않는다.
  */
-const lastmodOf = (route: typeof routes[number]) =>
-  latestDate(route.lastmod, route.lastmodFrom ? gitLastmod(route.lastmodFrom) : undefined)
+const lastmodOf = routeLastmod
 
 const noLastmod = routes.filter(route => !lastmodOf(route)).map(route => route.path)
 if (noLastmod.length)

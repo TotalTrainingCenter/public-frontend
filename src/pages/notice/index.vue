@@ -11,6 +11,7 @@ useSeo({
   title: t('page.noticeTitle'),
   description:
     t('page.noticeSeoDesc'),
+  webPage: { type: 'CollectionPage' },
 })
 </script>
 

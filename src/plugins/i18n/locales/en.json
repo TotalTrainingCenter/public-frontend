@@ -263,6 +263,7 @@
     "defaultTitle": "You have a new notification."
   },
   "page": {
+    "lastUpdated": "Last updated",
     "activitiesJsonName": "Total Training Center activity topics",
     "activitiesLead": "{groups} topics, {activities} activities. Start with whatever interests you.",
     "activitiesMorePost": ".",

@@ -76,3 +76,10 @@ export const gitLastmod = (source: LastmodSource): string | undefined => {
 
   return result
 }
+
+/**
+ * 주소 하나의 실제 수정일. 내용 날짜(공개 API 수정 시각 등)와 화면 파일의 git 변경일 중 늦은 쪽.
+ * 사이트맵과 화면의 갱신일 표시가 같은 값을 쓰도록 이 함수 하나로 계산한다.
+ */
+export const routeLastmod = (route: { lastmod?: string; lastmodFrom?: LastmodSource }): string | undefined =>
+  latestDate(route.lastmod, route.lastmodFrom ? gitLastmod(route.lastmodFrom) : undefined)

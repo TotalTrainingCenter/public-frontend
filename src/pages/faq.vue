@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { siteConfig } from '@variables/site'
 import { businessInfo } from '@variables/BusinessInfo'
-import { useSeo } from '@/composables/useSeo'
+import { pageModified, useSeo } from '@/composables/useSeo'
 
 const { t } = useI18n()
 
@@ -18,6 +18,7 @@ useSeo({
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     'inLanguage': 'ko-KR',
+    'dateModified': pageModified('/faq'),
     'mainEntity': faqs.value.map(faq => ({
       '@type': 'Question',
       'name': faq.question,
@@ -91,6 +92,8 @@ useSeo({
         category="USAGE"
         class="mt-6"
       />
+
+      <PageUpdated />
     </div>
   </VContainer>
 </template>

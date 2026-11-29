@@ -532,6 +532,7 @@ ${plans.map(plan => {
     code: ${q(plan.name)},
     name: ${q(plan.name)},
     price: ${q(priceLabel(plan.price))},
+    amount: ${Number(plan.price ?? 0)},
     period: ${q(periodLabel(plan))},
     summary: ${q(plan.shortDescription)},
     features: [

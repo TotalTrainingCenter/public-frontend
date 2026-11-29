@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "npm run fetch:content && vite --port 7307",
-    "fetch:content": "tsx scripts/fetch-content.mts && tsx scripts/fetch-changelog.mts",
+    "fetch:content": "tsx scripts/fetch-content.mts && tsx scripts/fetch-changelog.mts && tsx scripts/write-page-lastmod.mts",
     "build": "npm run fetch:content && vite build && npm run prerender && npm run sitemap",
     "build:spa": "vite build",
     "prerender": "tsx scripts/prerender.mts",

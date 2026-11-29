@@ -31,6 +31,7 @@ const formatDate = (date: string) => {
 useSeo({
   title: t('changelog.title'),
   description: t('changelog.seoDesc'),
+  webPage: { type: 'CollectionPage' },
 })
 </script>
 
