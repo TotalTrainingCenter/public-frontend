@@ -103,8 +103,9 @@ useSeo({
             :key="section.title"
             class="mt-5"
           >
+            <!-- 묶음 제목이 배포 제목(h2)과 같으면 두 번 적지 않는다. -->
             <h3
-              v-if="section.title"
+              v-if="section.title && section.title !== release.title"
               class="text-subtitle-1 font-weight-bold mb-2"
             >
               {{ section.title }}
