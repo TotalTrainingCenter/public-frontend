@@ -1,12 +1,40 @@
+# 종합 훈련 센터 공개 사이트(training-center.org)
+#
+# 이 사이트는 서비스 소개 글만 싣고 있으며, 검색엔진과 AI 크롤러를 모두 허용합니다.
+# AI 검색·인용용 크롤러와 AI 학습용 크롤러도 모두 허용합니다(의도한 설정입니다).
+# 서비스 전체 요약은 /llms.txt, 공개 글 전문은 /llms-full.txt 에 있습니다.
+
 User-agent: *
 Allow: /
 
-# 네이버
+# ── 검색엔진
+User-agent: Googlebot
+User-agent: Bingbot
 User-agent: Yeti
+User-agent: Daumoa
+User-agent: Applebot
+User-agent: DuckDuckBot
 Allow: /
 
-# 다음
-User-agent: Daumoa
+# ── AI 검색·인용(사용자 질문에 답할 때 페이지를 읽는 크롤러)
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: DuckAssistBot
+Allow: /
+
+# ── AI 학습(모델 학습용 수집) — 허용
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: meta-externalagent
+User-agent: Bytespider
+User-agent: Amazonbot
 Allow: /
 
 Sitemap: https://training-center.org/sitemap.xml
