@@ -39,7 +39,13 @@ export interface IPublicActivityItem {
  * 활동 그룹은 게시글이 아니라 카탈로그 항목이라 본문 HTML 이 없다.
  * 그래서 IContentEntry 에서 html 만 제외해 재사용한다.
  */
-export interface IPublicActivityGroup extends Omit<IContentEntry, 'html'> {
+export interface IPublicActivityGroup extends Omit<IContentEntry, 'html' | 'date'> {
+
+  /**
+   * 수정일. ⚠️ 공개 API 에 수정 시각이 없어 지금은 비어 있다(예전에는 2026-01-01 을 박아 두었다).
+   *    지어낸 날짜를 넣지 말 것 — 사이트맵 lastmod 로 나간다.
+   */
+  date?: string
 
   /** 화면에 노출되는 그룹명 (예: 건강 · 생활 습관). */
   category: string
