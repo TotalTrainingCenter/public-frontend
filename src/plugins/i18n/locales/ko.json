@@ -175,7 +175,8 @@
     "whyTogetherTitle": "혼자가 아닌 기록",
     "downloadHeadingA": "앱",
     "downloadHeadingB": "다운로드",
-    "downloadLead": "이제 맥 앱으로도 종합 훈련 센터를 이용할 수 있습니다. iPhone·Android 앱도 준비하고 있습니다.",
+    "downloadLeadAvailable": "{apps} 앱으로 종합 훈련 센터를 이용할 수 있습니다.",
+    "downloadLeadPreparing": "{apps} 앱은 준비하고 있습니다.",
     "downloadCta": "다운로드 페이지로"
   },
   "language": {

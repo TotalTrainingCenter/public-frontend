@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { siteConfig } from '../src/@variables/site'
+import { appLabelsByStatus, siteConfig } from '../src/@variables/site'
 import { activityGroups } from '../src/@variables/activities.js'
 import { faqs } from '../src/@variables/faqs.js'
 import { membershipPlans } from '../src/@variables/membership.js'
@@ -116,6 +116,15 @@ ${feedItems}
  */
 const totalActivities = activityGroups.reduce((sum, group) => sum + group.items.length, 0)
 
+/**
+ * 앱 출시 상태 한 줄. siteConfig.apps 의 status 로 만든다 — 손으로 쓰면 출시 뒤에도 '준비 중'이 남는다.
+ * 예: iPhone·Mac 앱 사용 가능, Android 앱 준비 중
+ */
+const appStatusLine = [
+  appLabelsByStatus('available').length ? `${appLabelsByStatus('available').join('·')} 앱 사용 가능` : '',
+  appLabelsByStatus('preparing').length ? `${appLabelsByStatus('preparing').join('·')} 앱 준비 중` : '',
+].filter(Boolean).join(', ')
+
 const llms = `# ${siteConfig.name} (${siteConfig.nameEn})
 
 > ${siteConfig.description}
@@ -130,7 +139,7 @@ const llms = `# ${siteConfig.name} (${siteConfig.nameEn})
 - [서비스 소개](${siteConfig.url}/about)
 - [주요 기능](${siteConfig.url}/features): 활동 제시 → 수행 → 기록 → 인증 → 누적
 - [이용 가이드](${siteConfig.url}/guide)
-- [앱 다운로드](${siteConfig.url}/download): Mac 앱(Apple 실리콘), iPhone·Android 앱은 준비 중
+- [앱 다운로드](${siteConfig.url}/download): ${appStatusLine}
 - [변경 기록](${siteConfig.url}/changelog): 웹 서비스·앱 배포별 새 기능·변경·수정 내역
 - [제휴 문의](${siteConfig.url}/partnership): 기업·학교·공공기관 단체 운영
 

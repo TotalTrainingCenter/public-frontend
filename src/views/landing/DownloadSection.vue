@@ -1,9 +1,38 @@
 <script setup lang="ts">
-const platforms = [
-  { key: 'ios', icon: 'tabler-brand-apple', titleKey: 'download.iphoneTitle', statusKey: 'download.available', ready: true },
-  { key: 'mac', icon: 'tabler-device-laptop', titleKey: 'download.macTitle', statusKey: 'download.available', ready: true },
-  { key: 'android', icon: 'tabler-brand-android', titleKey: 'download.androidTitle', statusKey: 'download.preparing', ready: false },
-]
+import type { AppPlatform } from '@variables/site'
+import { appLabelsByStatus, siteConfig } from '@variables/site'
+
+const { t, locale } = useI18n()
+
+const PLATFORM_ICON: Record<AppPlatform, string> = {
+  ios: 'tabler-brand-apple',
+  mac: 'tabler-device-laptop',
+  android: 'tabler-brand-android',
+}
+
+/** 출시 상태는 siteConfig.apps 한 곳에서 읽는다. 여기서 따로 정하지 말 것. */
+const platforms = (Object.keys(siteConfig.apps) as AppPlatform[]).map(key => ({
+  key,
+  icon: PLATFORM_ICON[key],
+  label: siteConfig.apps[key].label,
+  ready: siteConfig.apps[key].status === 'available',
+}))
+
+/** 'iPhone·Mac' 처럼 이름을 잇는다. 영어는 'iPhone and Mac'. */
+const joinLabels = (labels: string[]) => locale.value === 'en'
+  ? new Intl.ListFormat('en', { type: 'conjunction' }).format(labels)
+  : labels.join(locale.value === 'ja' ? '・' : '·')
+
+/** 안내 문장도 같은 값으로 만든다. 준비 중인 앱이 없으면 뒷문장을 뺀다. */
+const lead = computed(() => {
+  const available = appLabelsByStatus('available')
+  const preparing = appLabelsByStatus('preparing')
+
+  return [
+    available.length ? t('landing.downloadLeadAvailable', { apps: joinLabels(available) }) : '',
+    preparing.length ? t('landing.downloadLeadPreparing', { apps: joinLabels(preparing) }) : '',
+  ].filter(Boolean).join(' ')
+})
 </script>
 
 <template>
@@ -33,7 +62,7 @@ const platforms = [
         </h2>
 
         <p class="text-body-1 mb-6">
-          {{ $t('landing.downloadLead') }}
+          {{ lead }}
         </p>
 
         <div class="d-flex flex-wrap justify-center gap-3 mb-8">
@@ -44,7 +73,7 @@ const platforms = [
             :prepend-icon="item.icon"
             variant="tonal"
           >
-            {{ $t(item.titleKey) }} · {{ $t(item.statusKey) }}
+            {{ item.label }} · {{ $t(item.ready ? 'download.available' : 'download.preparing') }}
           </VChip>
         </div>
 
