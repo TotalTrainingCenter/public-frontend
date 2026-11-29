@@ -132,7 +132,9 @@ const llms = `# ${siteConfig.name} (${siteConfig.nameEn})
 - 슬로건: ${siteConfig.slogan}
 - 활동 주제 ${activityGroups.length}개, 세부 활동 ${totalActivities}개. 활동마다 인증 수단(사진·영상·텍스트)이 정해져 있고, 수행 직후의 원본만 인증으로 인정한다.
 - 공식 플랫폼(로그인 필요): ${siteConfig.platformUrl}
-- 문의: ${siteConfig.contact.email}
+- 이용 문의: ${siteConfig.contact.help}
+- 제휴 문의(기업·학교·공공기관): ${siteConfig.contact.partnership}
+- 불법촬영물 등 신고: ${siteConfig.contact.report}
 
 ## 소개
 

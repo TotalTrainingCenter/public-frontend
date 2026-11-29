@@ -56,7 +56,7 @@ import { siteConfig } from '@variables/site'
                   <div class="d-flex justify-space-between flex-wrap gap-y-4">
                     <div
                       v-for="(item, index) in [
-                        { title: $t('landing.contactMailLabel'), icon: 'tabler-mail', color: 'primary', value: siteConfig.contact.email },
+                        { title: $t('landing.contactMailLabel'), icon: 'tabler-mail', color: 'primary', value: siteConfig.contact.partnership },
                       ]"
                       :key="index"
                       class="d-flex gap-x-3 align-center"
@@ -115,7 +115,7 @@ import { siteConfig } from '@variables/site'
                 </VList>
 
                 <div class="d-flex flex-wrap gap-4">
-                  <VBtn :href="`mailto:${siteConfig.contact.email}?subject=${encodeURIComponent($t('landing.contactMailSubject'))}`">
+                  <VBtn :href="`mailto:${siteConfig.contact.partnership}?subject=${encodeURIComponent($t('landing.contactMailSubject'))}`">
                     {{ $t('landing.contactMailCta') }}
                   </VBtn>
 
