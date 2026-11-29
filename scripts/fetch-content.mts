@@ -185,9 +185,9 @@ const dateOf = (item: PublicContent): string =>
   (item.createdAt ?? new Date().toISOString()).slice(0, 10)
 
 /** 본문(TipTap JSON 또는 평문)을 HTML 로. 이미지는 미리 받아 로컬 경로로 치환한다. */
-const toHtml = async (raw: string | null): Promise<{ html: string; text: string }> => {
+const toHtml = async (raw: string | null): Promise<{ html: string; text: string; blocks: string[]; image: string }> => {
   if (!raw)
-    return { html: '', text: '' }
+    return { html: '', text: '', blocks: [], image: '' }
 
   let doc: TiptapNode | null = null
   try {
@@ -202,6 +202,8 @@ const toHtml = async (raw: string | null): Promise<{ html: string; text: string 
     return {
       html: paragraphs.map(p => `<p>${p.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r?\n/g, '<br>')}</p>`).join(''),
       text: raw,
+      blocks: paragraphs.map(p => p.replace(/\s+/g, ' ').trim()),
+      image: '',
     }
   }
 
@@ -213,15 +215,41 @@ const toHtml = async (raw: string | null): Promise<{ html: string; text: string 
   return {
     html: renderTiptap(doc, { resolveImageSrc: src => map.get(src) ?? src }),
     text: extractText(doc).replace(/\s+/g, ' ').trim(),
+
+    // 맨 위 단락별 글자. 설명문을 만들 때 인사말 단락을 건너뛰는 데 쓴다.
+    blocks: (doc.content ?? []).map(node => extractText(node).replace(/\s+/g, ' ').trim()).filter(Boolean),
+
+    // 첫 이미지. 공지 글 구조화 데이터(Article.image)에 쓴다.
+    image: sources.length ? (map.get(sources[0]) ?? '') : '',
   }
 }
 
-const summarize = (item: PublicContent, text: string): string => {
+/**
+ * 글머리의 인사말·자기소개 단락.
+ * 요약 칸이 비어 본문 앞부분으로 설명문을 만들면 "안녕하세요?"로 시작해 검색 결과·AI 요약에 쓸모가 없다.
+ * 짧은 단락만 본다 — 인사로 시작하는 긴 본문 단락까지 지우지 않게.
+ */
+const GREETING_PATTERNS = [
+  /^(안녕하세요|안녕하십니까|반갑습니다)/,
+  /(운영자|대표|운영진|운영팀)[^.?!]*입니다[.!]?$/,
+  /^(こんにちは|はじめまして)/,
+  /(代表|運営者|運営チーム)[^。]*です。?$/,
+  /^(hello|hi|dear|greetings)\b/i,
+  /^(I am|I'm|This is) .+(founder|CEO|operator|team)\b/i,
+]
+
+const isGreeting = (block: string) =>
+  block.length <= 60 && GREETING_PATTERNS.some(pattern => pattern.test(block))
+
+const summarize = (item: PublicContent, text: string, blocks: string[] = []): string => {
   const summary = item.summary?.trim()
   if (summary)
     return summary
 
-  return text.length > 120 ? `${text.slice(0, 120)}…` : text
+  const firstBody = blocks.findIndex(block => !isGreeting(block))
+  const body = firstBody > 0 ? blocks.slice(firstBody).join(' ') : text
+
+  return body.length > 120 ? `${body.slice(0, 120)}…` : body
 }
 
 /** slug 누락·중복은 URL 을 깨뜨린다. 조용히 넘어가지 않고 빌드를 세운다. */
@@ -253,12 +281,12 @@ const collectAndWrite = async (locale: Locale, metaKeyByPlanId: Map<number, stri
   const noticeRaw = await api<{ total: number; list: PublicContent[] }>(contentsUrl(PUBLIC_CATEGORY.notice.key, locale))
   const notices: { slug: string; title: string; description: string; date: string; html: string }[] = []
   for (const item of noticeRaw.list) {
-    const { html, text } = await toHtml(item.content)
+    const { html, text, blocks } = await toHtml(item.content)
 
     notices.push({
       slug: item.slug ?? String(item.id),
       title: item.subject ?? '(제목 없음)',
-      description: summarize(item, text),
+      description: summarize(item, text, blocks),
       date: dateOf(item),
       html,
     })
@@ -307,12 +335,12 @@ ${faqs.map(f => `  {
   const storyRaw = await api<{ total: number; list: PublicContent[] }>(contentsUrl(PUBLIC_CATEGORY.story.key, locale))
   const stories: { slug: string; title: string; description: string; date: string; html: string; relatedActivity: string; refined: boolean }[] = []
   for (const item of storyRaw.list) {
-    const { html, text } = await toHtml(item.content)
+    const { html, text, blocks } = await toHtml(item.content)
 
     stories.push({
       slug: item.slug ?? String(item.id),
       title: item.subject ?? '(제목 없음)',
-      description: summarize(item, text),
+      description: summarize(item, text, blocks),
       date: dateOf(item),
       html,
       relatedActivity: item.attributes?.[BOARD_ATTRIBUTE_KEY.relatedActivity] ?? '',
