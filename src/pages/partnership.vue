@@ -80,7 +80,7 @@ useSeo({
       <p class="text-body-2 text-medium-emphasis text-center mt-6 mb-0">
         {{ $t('partner.replyNote') }}
         {{ $t('guestInquiry.orMail') }}
-        <a :href="`mailto:${siteConfig.contact.email}?subject=${encodeURIComponent($t('landing.contactMailSubject'))}`">{{ siteConfig.contact.email }}</a>
+        <a :href="`mailto:${siteConfig.contact.partnership}?subject=${encodeURIComponent($t('landing.contactMailSubject'))}`">{{ siteConfig.contact.partnership }}</a>
       </p>
     </div>
   </VContainer>

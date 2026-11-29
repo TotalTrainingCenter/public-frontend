@@ -3,6 +3,8 @@
  * 네비게이션 / 푸터 / 사이트맵 / 메타가 모두 이 파일을 단일 출처로 사용한다.
  */
 
+import { businessInfo } from './BusinessInfo'
+
 /**
  * import.meta.env 안전 접근.
  *
@@ -40,9 +42,19 @@ export const siteConfig = {
   locale: 'ko_KR',
   ogImage: '/og-image.png',
 
+  /**
+   * 문의 메일은 쓰임별로 나눈다. 고객 문의·신고는 하단 사업자 정보(BusinessInfo)와 같은 값을 쓴다.
+   * ⚠️ 한 화면에 한 주소만 적으면 AI 검색이 그 주소를 모든 문의 창구로 인용한다. 쓰임에 맞는 것을 고를 것.
+   */
   contact: {
-    /** 제휴·문의 대표 메일. */
-    email: 'contact@training-center.org',
+    /** 이용·고객 문의(사업자 정보에 적힌 메일). */
+    help: businessInfo.email,
+
+    /** 기업·학교·공공기관 제휴 문의. */
+    partnership: 'contact@training-center.org',
+
+    /** 불법촬영물 등 신고 전용. */
+    report: businessInfo.reportEmail,
   },
 
   /**

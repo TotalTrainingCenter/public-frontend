@@ -73,7 +73,7 @@ useSeo({
 
           <p class="text-body-2 mb-0">
             {{ $t('guestInquiry.orMail') }}
-            <a :href="`mailto:${siteConfig.contact.email}`">{{ siteConfig.contact.email }}</a>
+            <a :href="`mailto:${siteConfig.contact.help}`">{{ siteConfig.contact.help }}</a>
           </p>
 
           <!-- ℹ️ 불법촬영물 등 신고 전용 창구. 비회원·피해자도 바로 쓸 수 있게 문의 화면에 따로 적는다(2026-11 법률 자문 C) -->
