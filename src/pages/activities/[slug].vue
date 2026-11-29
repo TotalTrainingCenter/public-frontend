@@ -26,18 +26,27 @@ useSeo({
   title: group.value?.title ?? t('page.activitiesTitle'),
   description: group.value?.description ?? t('page.activityFallbackDesc'),
   noindex: !group.value,
+  breadcrumbs: group.value
+    ? [{ name: t('nav.activityTopics'), path: '/activities' }, { name: group.value.title, path: `/activities/${group.value.slug}` }]
+    : undefined,
+
+  /*
+   * 활동 목록은 따라 하는 절차가 아니라 고르는 목록이라 HowTo 가 아니라 ItemList 다.
+   * (구글은 HowTo 결과 표시도 끝냈다.) 항목마다 설명과 인증 방법을 함께 준다.
+   */
   jsonLd: group.value
     ? {
         '@context': 'https://schema.org',
-        '@type': 'HowTo',
+        '@type': 'ItemList',
         'name': group.value.title,
         'description': group.value.description,
         'inLanguage': 'ko-KR',
-        'step': group.value.items.map((item, index) => ({
-          '@type': 'HowToStep',
+        'numberOfItems': group.value.items.length,
+        'itemListElement': group.value.items.map((item, index) => ({
+          '@type': 'ListItem',
           'position': index + 1,
           'name': item.name,
-          'text': t('page.activityProofJsonLd', { desc: item.description, proof: item.proof }),
+          'description': t('page.activityProofJsonLd', { desc: item.description, proof: item.proof }),
         })),
       }
     : undefined,

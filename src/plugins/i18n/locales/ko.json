@@ -263,6 +263,7 @@
     "defaultTitle": "새로운 알림이 도착 하였습니다."
   },
   "page": {
+    "lastUpdated": "마지막 갱신",
     "activitiesJsonName": "종합 훈련 센터 활동 주제",
     "activitiesLead": "{groups}개 주제, {activities}개 활동. 관심 있는 것부터 고르면 됩니다.",
     "activitiesMorePost": "를 통해 협의할 수 있습니다.",

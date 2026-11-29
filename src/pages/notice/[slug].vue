@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { siteConfig } from '@variables/site'
-import { useSeo } from '@/composables/useSeo'
+import { organizationId, siteConfig } from '@variables/site'
+import { organizationRef, useSeo } from '@/composables/useSeo'
 
 const { t } = useI18n()
 
@@ -14,10 +14,23 @@ const notice = computed(() => findNotice(String(route.params.slug)))
 
 const others = computed(() => notices.value.filter(item => item.slug !== notice.value?.slug))
 
+const canonical = `${siteConfig.url}/notice/${String(route.params.slug)}`
+
+/** 본문 첫 이미지, 없으면 사이트 기본 og 이미지. */
+const articleImage = notice.value?.image ? `${siteConfig.url}${notice.value.image}` : `${siteConfig.url}${siteConfig.ogImage}`
+
 useSeo({
   title: notice.value?.title ?? t('page.noticeTitle'),
   description: notice.value?.description ?? t('page.noticeFallbackDesc'),
   noindex: !notice.value,
+  image: notice.value?.image || undefined,
+  ogType: notice.value ? 'article' : 'website',
+  article: { published: notice.value?.date, modified: notice.value?.updated ?? notice.value?.date },
+  breadcrumbs: notice.value
+    ? [{ name: t('page.noticeTitle'), path: '/notice' }, { name: notice.value.title, path: `/notice/${notice.value.slug}` }]
+    : undefined,
+
+  // 작성자는 운영 주체(Organization)다. 공지는 회사 이름으로 낸다 — 개인 이름을 적지 않는다.
   jsonLd: notice.value
     ? {
         '@context': 'https://schema.org',
@@ -25,8 +38,12 @@ useSeo({
         'headline': notice.value.title,
         'description': notice.value.description,
         'datePublished': notice.value.date,
+        'dateModified': notice.value.updated ?? notice.value.date,
+        'image': [articleImage],
         'inLanguage': 'ko-KR',
-        'publisher': { '@type': 'Organization', 'name': siteConfig.name },
+        'mainEntityOfPage': { '@type': 'WebPage', '@id': canonical },
+        'author': { '@type': 'Organization', '@id': organizationId, 'name': siteConfig.name, 'url': siteConfig.url },
+        'publisher': organizationRef(),
       }
     : undefined,
 })

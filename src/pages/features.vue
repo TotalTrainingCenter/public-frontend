@@ -2,7 +2,7 @@
 import { serviceSteps } from '@variables/features'
 import { siteConfig } from '@variables/site'
 import { useSignUpUrl } from '@/composables/useSignUpUrl'
-import { useSeo } from '@/composables/useSeo'
+import { pageModified, useSeo } from '@/composables/useSeo'
 
 // 가입 경로(?from=채널)를 받아 둔 방문자면 가입 화면 주소에도 붙인다.
 const signUpUrl = useSignUpUrl()
@@ -30,6 +30,7 @@ useSeo({
     '@type': 'HowTo',
     'name': t('page.featuresFlowName'),
     'inLanguage': 'ko-KR',
+    'dateModified': pageModified('/features'),
     'step': serviceSteps.map((step, index) => ({
       '@type': 'HowToStep',
       'position': index + 1,
@@ -97,6 +98,8 @@ useSeo({
           {{ $t('cta.signUp') }}
         </VBtn>
       </div>
+
+      <PageUpdated />
     </div>
   </VContainer>
 </template>

@@ -27,6 +27,9 @@ export interface IPublicMembershipPlan {
   /** 요금 표기. 0원은 '무료'. */
   price: string
 
+  /** 요금 숫자(원). 구조화 데이터 Offer.price 에 쓴다. 예전 생성 파일엔 없다. */
+  amount?: number
+
   /** 과금 주기 또는 이용 기간. */
   period: string
   summary: string

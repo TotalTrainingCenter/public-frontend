@@ -15,6 +15,7 @@ definePage({ meta: { layout: 'public' } })
 useSeo({
   title: t('about.title'),
   description: t('about.seoDesc'),
+  webPage: { type: 'AboutPage' },
 })
 </script>
 
@@ -108,6 +109,8 @@ useSeo({
           {{ $t('cta.signUp') }}
         </VBtn>
       </div>
+
+      <PageUpdated />
     </div>
   </VContainer>
 </template>

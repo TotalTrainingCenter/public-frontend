@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { organizationId, siteConfig } from '@variables/site'
 import { useSignUpUrl } from '@/composables/useSignUpUrl'
 import { useSeo } from '@/composables/useSeo'
 
@@ -14,6 +15,36 @@ definePage({ meta: { layout: 'public' } })
 useSeo({
   title: t('member.title'),
   description: t('member.seoDesc'),
+  webPage: { type: 'WebPage' },
+
+  /*
+   * 멤버십 = 운영 주체가 제공하는 서비스 하나 + 등급별 가격(Offer). 가격은 공개 API 의 원 단위 숫자 그대로다.
+   * ⚠️ 화면에 나온 공개 등급만 싣는다. 비공개 등급을 여기에 더하지 말 것.
+   */
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    'name': t('member.title'),
+    'serviceType': t('site.description'),
+    'url': `${siteConfig.url}/membership`,
+    'provider': { '@id': organizationId },
+    'areaServed': { '@type': 'Country', 'name': 'KR' },
+    'inLanguage': 'ko-KR',
+    'hasOfferCatalog': {
+      '@type': 'OfferCatalog',
+      'name': t('member.title'),
+      'itemListElement': membershipPlans.value
+        .filter(plan => typeof plan.amount === 'number')
+        .map(plan => ({
+          '@type': 'Offer',
+          'name': plan.name,
+          'description': `${plan.period} — ${plan.summary}`,
+          'price': plan.amount,
+          'priceCurrency': 'KRW',
+          'url': `${siteConfig.url}/membership`,
+        })),
+    },
+  },
 })
 </script>
 
@@ -147,6 +178,8 @@ useSeo({
           {{ $t('landing.pricingCta') }}
         </VBtn>
       </div>
+
+      <PageUpdated />
     </div>
   </VContainer>
 </template>

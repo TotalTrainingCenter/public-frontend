@@ -15,6 +15,7 @@ const cases = computed(() => ([
 useSeo({
   title: t('partner.title'),
   description: t('partner.seoDesc'),
+  webPage: { type: 'ContactPage' },
 })
 </script>
 

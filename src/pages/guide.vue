@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useSignUpUrl } from '@/composables/useSignUpUrl'
-import { useSeo } from '@/composables/useSeo'
+import { pageModified, useSeo } from '@/composables/useSeo'
 
 // 가입 경로(?from=채널)를 받아 둔 방문자면 가입 화면 주소에도 붙인다.
 const signUpUrl = useSignUpUrl()
@@ -33,6 +33,7 @@ useSeo({
     'name': t('guide.howToName'),
     'description': t('guide.howToDesc'),
     'inLanguage': 'ko-KR',
+    'dateModified': pageModified('/guide'),
     'step': steps.value.map((step, index) => ({
       '@type': 'HowToStep',
       'position': index + 1,
@@ -94,6 +95,8 @@ useSeo({
           {{ $t('cta.signUp') }}
         </VBtn>
       </div>
+
+      <PageUpdated />
     </div>
   </VContainer>
 </template>

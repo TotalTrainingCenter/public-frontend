@@ -263,6 +263,7 @@
     "defaultTitle": "新しい通知が届きました。"
   },
   "page": {
+    "lastUpdated": "最終更新",
     "activitiesJsonName": "総合トレーニングセンターのアクティビティのテーマ",
     "activitiesLead": "{groups} のテーマ、{activities} のアクティビティ。気になるものから選べます。",
     "activitiesMorePost": "を通じてご相談いただけます。",
