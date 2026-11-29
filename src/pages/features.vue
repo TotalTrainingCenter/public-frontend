@@ -7,7 +7,18 @@ import { useSeo } from '@/composables/useSeo'
 // 가입 경로(?from=채널)를 받아 둔 방문자면 가입 화면 주소에도 붙인다.
 const signUpUrl = useSignUpUrl()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+
+const { activityGroups } = useLocalizedContent()
+
+/**
+ * 1단계(주제 선택) 문장에 끼울 값. 주제 수와 예시는 실제 활동 목록에서 가져온다.
+ * 예시 여섯 개를 문장에 박아 두면 주제가 30개인데 6개뿐인 것처럼 읽힌다.
+ */
+const stepParams = computed(() => ({
+  groups: activityGroups.value.length,
+  examples: activityGroups.value.slice(0, 6).map(group => group.category).join(locale.value === 'ja' ? '、' : ', '),
+}))
 
 definePage({ meta: { layout: 'public' } })
 
@@ -23,7 +34,7 @@ useSeo({
       '@type': 'HowToStep',
       'position': index + 1,
       'name': t(step.titleKey),
-      'text': t(step.summaryKey),
+      'text': t(step.summaryKey, stepParams.value),
       'url': `${siteConfig.url}/features#${step.anchor}`,
     })),
   },
@@ -62,7 +73,7 @@ useSeo({
         </div>
 
         <p class="text-body-1 mb-0">
-          {{ $t(step.bodyKey) }}
+          {{ $t(step.bodyKey, stepParams) }}
         </p>
       </section>
 
