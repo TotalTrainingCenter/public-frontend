@@ -184,6 +184,10 @@ const header = (source: string) => `/**
 const dateOf = (item: PublicContent): string =>
   (item.createdAt ?? new Date().toISOString()).slice(0, 10)
 
+/** 수정일(YYYY-MM-DD). 사이트맵 lastmod·Article.dateModified 에 쓴다. 없으면 작성일. */
+const updatedOf = (item: PublicContent): string =>
+  (item.updatedAt ?? item.createdAt ?? new Date().toISOString()).slice(0, 10)
+
 /** 본문(TipTap JSON 또는 평문)을 HTML 로. 이미지는 미리 받아 로컬 경로로 치환한다. */
 const toHtml = async (raw: string | null): Promise<{ html: string; text: string; blocks: string[]; image: string }> => {
   if (!raw)
@@ -279,15 +283,17 @@ const collectAndWrite = async (locale: Locale, metaKeyByPlanId: Map<number, stri
 
   // ── 공지
   const noticeRaw = await api<{ total: number; list: PublicContent[] }>(contentsUrl(PUBLIC_CATEGORY.notice.key, locale))
-  const notices: { slug: string; title: string; description: string; date: string; html: string }[] = []
+  const notices: { slug: string; title: string; description: string; date: string; updated: string; image: string; html: string }[] = []
   for (const item of noticeRaw.list) {
-    const { html, text, blocks } = await toHtml(item.content)
+    const { html, text, blocks, image } = await toHtml(item.content)
 
     notices.push({
       slug: item.slug ?? String(item.id),
       title: item.subject ?? '(제목 없음)',
       description: summarize(item, text, blocks),
       date: dateOf(item),
+      updated: updatedOf(item),
+      image,
       html,
     })
   }
@@ -302,6 +308,8 @@ ${notices.map(n => `  {
     title: ${q(n.title)},
     description: ${q(n.description)},
     date: ${q(n.date)},
+    updated: ${q(n.updated)},
+    image: ${q(n.image)},
     html: ${q(n.html)},
   },`).join('\n')}
 ]
@@ -315,7 +323,11 @@ export const findNotice = (slug: string) => notices.find(item => item.slug === s
   const faqs = faqRaw.list.map(item => ({
     question: item.subject ?? '',
     answer: (item.content ?? '').trim(),
+    updated: updatedOf(item),
   })).filter(f => f.question && f.answer)
+
+  // FAQ 화면의 수정일 = 가장 늦게 고친 질문의 수정일. 비면 ''.
+  const faqsUpdated = faqs.map(f => f.updated).sort().at(-1) ?? ''
 
   writeFileSync(resolve(outDir, 'faqs.ts'), `${header(`공개 API ${contentsUrl(PUBLIC_CATEGORY.faq.key, locale)}`)}
 export interface IFaq {
@@ -329,11 +341,14 @@ ${faqs.map(f => `  {
     answer: ${q(f.answer)},
   },`).join('\n')}
 ]
+
+/** 가장 늦게 고친 질문의 수정일(YYYY-MM-DD). 사이트맵 lastmod·화면 갱신일 표시에 쓴다. */
+export const faqsUpdated = ${q(faqsUpdated)}
 `, 'utf-8')
 
   // ── 후기
   const storyRaw = await api<{ total: number; list: PublicContent[] }>(contentsUrl(PUBLIC_CATEGORY.story.key, locale))
-  const stories: { slug: string; title: string; description: string; date: string; html: string; relatedActivity: string; refined: boolean }[] = []
+  const stories: { slug: string; title: string; description: string; date: string; updated: string; html: string; relatedActivity: string; refined: boolean }[] = []
   for (const item of storyRaw.list) {
     const { html, text, blocks } = await toHtml(item.content)
 
@@ -342,6 +357,7 @@ ${faqs.map(f => `  {
       title: item.subject ?? '(제목 없음)',
       description: summarize(item, text, blocks),
       date: dateOf(item),
+      updated: updatedOf(item),
       html,
       relatedActivity: item.attributes?.[BOARD_ATTRIBUTE_KEY.relatedActivity] ?? '',
       refined: item.refined === true,
@@ -358,6 +374,7 @@ ${stories.map(s => `  {
     title: ${q(s.title)},
     description: ${q(s.description)},
     date: ${q(s.date)},
+    updated: ${q(s.updated)},
     html: ${q(s.html)},
     relatedActivity: ${q(s.relatedActivity)},
     refined: ${s.refined},
@@ -450,7 +467,6 @@ ${groups.map(group => {
     category: ${q(category)},
     description: ${q(description)},
     intro: ${q(intro)},
-    date: '2026-01-01',
     targets: [${meta.targets.map(label => q(TARGET_LABELS[label]?.[locale] ?? label)).join(', ')}],
     items: [
 ${renderItems(group.items)}
@@ -546,7 +562,7 @@ ${meta.features.map(f => `      { labelKey: ${q(f.labelKey)}, ${f.labelParams ? 
 const writeBarrels = () => {
   const barrels: { file: string; names: string[] }[] = [
     { file: 'notices.ts', names: ['notices', 'findNotice'] },
-    { file: 'faqs.ts', names: ['faqs'] },
+    { file: 'faqs.ts', names: ['faqs', 'faqsUpdated'] },
     { file: 'stories.ts', names: ['stories', 'findStory'] },
     { file: 'activities.ts', names: ['commonActivities', 'activityGroups', 'findActivityGroup'] },
     { file: 'membership.ts', names: ['membershipPlans'] },

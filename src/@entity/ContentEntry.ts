@@ -9,8 +9,11 @@ export interface IContentEntry {
   /** 검색결과 스니펫. 페이지마다 반드시 달라야 한다. */
   description: string
 
-  /** 발행일 (YYYY-MM-DD). 사이트맵 lastmod 와 Article 스키마에 사용. */
+  /** 발행일 (YYYY-MM-DD). Article.datePublished 에 사용. */
   date: string
+
+  /** 수정일 (YYYY-MM-DD). 사이트맵 lastmod 와 Article.dateModified 에 사용. 예전 생성 파일엔 없다. */
+  updated?: string
 
   /**
    * 본문 HTML.
@@ -25,7 +28,11 @@ export interface IContentEntry {
   noindex?: boolean
 }
 
-export interface INotice extends IContentEntry {}
+export interface INotice extends IContentEntry {
+
+  /** 본문의 첫 이미지(로컬 경로). 없으면 ''. Article.image 에 쓴다. */
+  image?: string
+}
 
 export interface IStory extends IContentEntry {
 

@@ -11,6 +11,8 @@ import { stories } from '../src/@variables/stories.js'
 // ESM 에서는 .mts 를 .mjs 로 적어야 tsx 가 찾는다. 린트 규칙과 맞지 않아 이 줄만 끈다.
 // eslint-disable-next-line import/extensions
 import { getRoutes } from './routes.mjs'
+// eslint-disable-next-line import/extensions
+import { gitLastmod, latestDate } from './git-lastmod.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = process.env.SITEMAP_OUT_DIR ?? resolve(root, 'dist')
@@ -21,12 +23,22 @@ const allRoutes = getRoutes()
 // noindex 페이지는 사이트맵에 넣지 않는다. 넣으면 서치콘솔에서 경고가 난다.
 const routes = allRoutes.filter(route => !route.excludeFromSitemap)
 
+/**
+ * 실제 수정일. 내용 날짜(공개 API 수정 시각 등)와 화면 파일의 git 변경일 중 늦은 쪽.
+ * ⚠️ 둘 다 없으면 lastmod 를 뺀다. 빌드한 날짜로 채우면 배포마다 전부 '오늘 바뀜'이 돼 검색엔진이 믿지 않는다.
+ */
+const lastmodOf = (route: typeof routes[number]) =>
+  latestDate(route.lastmod, route.lastmodFrom ? gitLastmod(route.lastmodFrom) : undefined)
+
+const noLastmod = routes.filter(route => !lastmodOf(route)).map(route => route.path)
+if (noLastmod.length)
+  console.warn(`⚠️ lastmod 를 정하지 못한 주소 ${noLastmod.length}개(빼고 내보낸다): ${noLastmod.join(', ')}`)
+
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${routes.map(route => `  <url>
     <loc>${siteConfig.url}${route.path === '/' ? '/' : route.path}</loc>
-    <lastmod>${route.lastmod ?? today}</lastmod>
-    <changefreq>${route.changefreq}</changefreq>
+${lastmodOf(route) ? `    <lastmod>${lastmodOf(route)}</lastmod>\n` : ''}    <changefreq>${route.changefreq}</changefreq>
     <priority>${route.priority.toFixed(1)}</priority>
   </url>`).join('\n')}
 </urlset>
@@ -73,11 +85,12 @@ const postEntries: FeedEntry[] = [
   })),
 ].sort((a, b) => b.date.localeCompare(a.date))
 
+// 활동 주제는 공개 API 에 날짜가 없다. 피드에는 pubDate 가 꼭 있어야 해서(네이버) 빌드한 날을 쓴다 — 공지·후기가 없을 때만 쓰는 대체 피드다.
 const activityEntries: FeedEntry[] = activityGroups.map(group => ({
   path: `/activities/${group.slug}`,
   title: group.title,
   description: group.description,
-  date: group.date,
+  date: group.date ?? today,
 }))
 
 const feedEntries = postEntries.length > 0 ? postEntries : activityEntries
