@@ -7,12 +7,15 @@ import { faqs } from '../src/@variables/faqs.js'
 import { membershipPlans } from '../src/@variables/membership.js'
 import { notices } from '../src/@variables/notices.js'
 import { stories } from '../src/@variables/stories.js'
+import { businessInfo } from '../src/@variables/BusinessInfo'
 
 // ESM 에서는 .mts 를 .mjs 로 적어야 tsx 가 찾는다. 린트 규칙과 맞지 않아 이 줄만 끈다.
 // eslint-disable-next-line import/extensions
 import { getRoutes } from './routes.mjs'
 // eslint-disable-next-line import/extensions
 import { routeLastmod } from './git-lastmod.mjs'
+// eslint-disable-next-line import/extensions
+import { buildLlmsFull } from './llms-full.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = process.env.SITEMAP_OUT_DIR ?? resolve(root, 'dist')
@@ -142,17 +145,20 @@ const llms = `# ${siteConfig.name} (${siteConfig.nameEn})
 > ${siteConfig.description}
 
 - 슬로건: ${siteConfig.slogan}
+- 운영: ${businessInfo.companyName}, 사업자등록번호 ${businessInfo.regNo}
+- 서비스 지역: 대한민국
 - 활동 주제 ${activityGroups.length}개, 세부 활동 ${totalActivities}개. 활동마다 인증 수단(사진·영상·텍스트)이 정해져 있고, 수행 직후의 원본만 인증으로 인정한다.
 - 공식 플랫폼(로그인 필요): ${siteConfig.platformUrl}
-- 이용 문의: ${siteConfig.contact.help}
+- 가입(7일 무료 체험): ${siteConfig.signUpUrl}
+${siteConfig.apps.ios.status === 'available' ? `- iPhone 앱(App Store): ${siteConfig.apps.ios.url}\n` : ''}- 이용 문의: ${siteConfig.contact.help}
 - 제휴 문의(기업·학교·공공기관): ${siteConfig.contact.partnership}
 - 불법촬영물 등 신고: ${siteConfig.contact.report}
 
 ## 소개
 
-- [서비스 소개](${siteConfig.url}/about)
+- [서비스 소개](${siteConfig.url}/about): 왜 만들었는지, 습관 앱과 무엇이 다른지
 - [주요 기능](${siteConfig.url}/features): 활동 제시 → 수행 → 기록 → 인증 → 누적
-- [이용 가이드](${siteConfig.url}/guide)
+- [이용 가이드](${siteConfig.url}/guide): 가입부터 첫 인증까지의 단계와 인증이 반려되는 경우
 - [앱 다운로드](${siteConfig.url}/download): ${appStatusLine}
 - [변경 기록](${siteConfig.url}/changelog): 웹 서비스·앱 배포별 새 기능·변경·수정 내역
 - [제휴 문의](${siteConfig.url}/partnership): 기업·학교·공공기관 단체 운영
@@ -161,7 +167,7 @@ const llms = `# ${siteConfig.name} (${siteConfig.nameEn})
 
 ${membershipPlans.map(plan => `- ${plan.name}: ${plan.price} / ${plan.period} — ${plan.summary}`).join('\n')}
 
-자세한 내용: ${siteConfig.url}/membership
+가격·혜택은 멤버십 화면이 기준입니다: ${siteConfig.url}/membership
 
 ## 활동 주제
 
@@ -169,10 +175,11 @@ ${activityGroups.map(group => `- [${group.title}](${siteConfig.url}/activities/$
 
 ## 자주 묻는 질문
 
-${faqs.map(faq => `- ${faq.question} ${faq.answer}`).join('\n')}
+${faqs.map(faq => `- ${faq.question} ${/[.!?。)]$/.test(faq.answer.trim()) ? faq.answer.trim() : `${faq.answer.trim()}.`}`).join('\n')}
 
 ## 선택
 
+- [공개 안내 전문](${siteConfig.url}/llms-full.txt): 소개·기능·가이드·FAQ·멤버십·활동·다운로드 본문을 한 파일로
 - [공지사항](${siteConfig.url}/notice)
 - [약관 및 정책](${siteConfig.policyUrl})
 `
@@ -181,5 +188,6 @@ mkdirSync(outDir, { recursive: true })
 writeFileSync(resolve(outDir, 'sitemap.xml'), sitemap, 'utf-8')
 writeFileSync(resolve(outDir, 'rss.xml'), rss, 'utf-8')
 writeFileSync(resolve(outDir, 'llms.txt'), llms, 'utf-8')
+writeFileSync(resolve(outDir, 'llms-full.txt'), buildLlmsFull(), 'utf-8')
 
-console.log(`✅ sitemap.xml (${routes.length}/${allRoutes.length} URLs) / rss.xml (${feedEntries.length} items) / llms.txt 생성 완료 → ${outDir}`)
+console.log(`✅ sitemap.xml (${routes.length}/${allRoutes.length} URLs) / rss.xml (${feedEntries.length} items) / llms.txt / llms-full.txt 생성 완료 → ${outDir}`)
