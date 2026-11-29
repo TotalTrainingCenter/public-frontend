@@ -24,7 +24,9 @@ const steps = computed(() => ([
 
 useSeo({
   title: t('guide.title'),
-  description: t('guide.seoDesc'),
+
+  // 단계 수는 실제 단계 목록에서 센다. 문장에 숫자를 적어 두면 단계가 늘 때 어긋난다.
+  description: t('guide.seoDesc', { n: steps.value.length }),
   jsonLd: {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
@@ -45,7 +47,7 @@ useSeo({
   <PageHeader
     eyebrow="Guide"
     :title="$t('guide.title')"
-    :lead="$t('guide.lead')"
+    :lead="$t('guide.lead', { n: steps.length })"
   />
 
   <VContainer class="pb-16">
