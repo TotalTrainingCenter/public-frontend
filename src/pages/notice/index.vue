@@ -29,7 +29,11 @@ useSeo({
         :key="item.slug"
         :to="`/notice/${item.slug}`"
       >
-        <VListItemTitle class="text-h6">
+        <!-- 글 제목은 h2 — 목록 화면의 제목 구조가 h1 하나뿐이면 검색·AI 가 글 단위를 나누지 못한다. -->
+        <VListItemTitle
+          tag="h2"
+          class="text-h6"
+        >
           {{ item.title }}
         </VListItemTitle>
 
