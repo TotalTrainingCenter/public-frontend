@@ -133,6 +133,8 @@ declare global {
   const onUpdated: typeof import('vue')['onUpdated']
   const onWatcherCleanup: typeof import('vue')['onWatcherCleanup']
   const organizationJsonLd: typeof import('./src/composables/useSeo')['organizationJsonLd']
+  const organizationRef: typeof import('./src/composables/useSeo')['organizationRef']
+  const pageModified: typeof import('./src/composables/useSeo')['pageModified']
   const paginationMeta: typeof import('./src/utils/paginationMeta')['paginationMeta']
   const passwordValidator: typeof import('./src/@core/utils/validators')['passwordValidator']
   const pausableWatch: typeof import('@vueuse/core')['pausableWatch']
@@ -532,6 +534,8 @@ declare module 'vue' {
     readonly onUpdated: UnwrapRef<typeof import('vue')['onUpdated']>
     readonly onWatcherCleanup: UnwrapRef<typeof import('vue')['onWatcherCleanup']>
     readonly organizationJsonLd: UnwrapRef<typeof import('./src/composables/useSeo')['organizationJsonLd']>
+    readonly organizationRef: UnwrapRef<typeof import('./src/composables/useSeo')['organizationRef']>
+    readonly pageModified: UnwrapRef<typeof import('./src/composables/useSeo')['pageModified']>
     readonly paginationMeta: UnwrapRef<typeof import('./src/utils/paginationMeta')['paginationMeta']>
     readonly passwordValidator: UnwrapRef<typeof import('./src/@core/utils/validators')['passwordValidator']>
     readonly pausableWatch: UnwrapRef<typeof import('@vueuse/core')['pausableWatch']>
