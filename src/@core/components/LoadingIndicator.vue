@@ -62,6 +62,10 @@ const shouldTrack = (input: RequestInfo | URL, init?: RequestInit) => {
   if (isNavigating.value)
     return false
 
+  // 주기적으로 서버에 묻는 화면은 막대를 띄우지 않는다 — 화면이 meta.hideLoadingIndicator 로 켠다.
+  if (router.currentRoute.value.meta.hideLoadingIndicator)
+    return false
+
   const method = (init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase()
   if (method === 'OPTIONS')
     return false
