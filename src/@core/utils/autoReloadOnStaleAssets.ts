@@ -1,42 +1,120 @@
-export function setupAutoReloadOnStaleAssets() {
-  const key = 'app:reload-once'
+import type { Router } from 'vue-router'
 
-  const reloadOnce = (reason: string) => {
-    try {
-      if (sessionStorage.getItem(key))
-        return
+/**
+ * 배포 뒤 열어 둔 탭이 지워진 옛 화면 조각(assets)을 부르다 실패하면 한 번 새로고침한다.
+ *
+ * 새 판이 올라가면 옛 판의 조각 파일은 서버에서 사라진다. 그래서 오래 열어 둔 탭은 아직 안 연
+ * 화면으로 옮길 때 조각을 못 받아 빈 화면이 된다.
+ *
+ * 잡는 곳은 네 군데다. 브라우저·경로마다 실패가 나오는 곳이 달라서 하나만 받으면 샌다.
+ * 화면을 옮기다 실패하면 지금 주소가 아니라 가려던 주소로 새로 연다.
+ * - 라우터의 onError: 화면 조각을 못 받으면 여기로 온다.
+ * - vite:preloadError: 미리 받기(modulepreload·CSS)가 실패할 때 Vite 가 낸다.
+ * - unhandledrejection: 라우터 밖에서 부른 import() 실패.
+ * - error(잡기 단계): <script>·<link> 로 부른 조각이 없을 때.
+ *
+ * ⚠️ 새로고침은 시각을 적어 두고 COOLDOWN_MS 안에는 다시 하지 않는다. 진짜로 깨진 판이면
+ *    계속 새로고침만 돌기 때문이다. 예전에는 한 번 적으면 지우지 않아서, 같은 탭에서
+ *    두 번째 배포 뒤에는 다시 고치지 않았다.
+ */
+const KEY = 'app:stale-reload-at'
+const OLD_KEY = 'app:reload-once'
+const COOLDOWN_MS = 60_000
 
-      sessionStorage.setItem(key, '1')
-    }
-    catch {}
+// 브라우저마다 문구가 다르다. 소문자로 견준다.
+const CHUNK_ERRORS = [
+  'failed to fetch dynamically imported module', // 크롬·엣지
+  'importing a module script failed', // 사파리
+  'error loading dynamically imported module', // 파이어폭스
+  'unable to preload css', // Vite 의 CSS 미리 받기
+  'loading chunk',
+  'chunkloaderror',
+]
 
-    console.warn('[auto-reload]', reason)
+const isChunkLoadIssue = (error: unknown) => {
+  const message = String((error as any)?.message ?? error ?? '').toLowerCase()
+
+  return CHUNK_ERRORS.some(text => message.includes(text))
+}
+
+let reloading = false
+
+/** 쉬는 시간 안이 아니면 시각을 적고 true. 저장소를 못 쓰면 한 번만 허용한다. */
+const mayReload = () => {
+  if (reloading)
+    return false
+
+  try {
+    sessionStorage.removeItem(OLD_KEY)
+
+    const last = Number(sessionStorage.getItem(KEY) ?? 0)
+    if (last && Date.now() - last < COOLDOWN_MS)
+      return false
+
+    sessionStorage.setItem(KEY, String(Date.now()))
+  }
+  catch {}
+
+  reloading = true
+
+  return true
+}
+
+const reloadTo = (reason: string, href?: string) => {
+  if (!mayReload())
+    return
+
+  console.warn('[auto-reload]', reason)
+
+  if (href && href !== window.location.href)
+    window.location.assign(href)
+  else
     window.location.reload()
+}
+
+export function setupAutoReloadOnStaleAssets(router?: Router) {
+  /*
+   * 지금 가는 중인 화면의 주소. 조각 실패는 vite:preloadError 가 라우터보다 먼저 올 때가 많아서,
+   * 어느 쪽에서 잡든 이 주소로 새로 열어야 눌렀던 이동이 사라지지 않는다.
+   */
+  let pendingHref: string | undefined
+
+  if (router) {
+    router.beforeEach(to => {
+      pendingHref = new URL(router.resolve(to).href, window.location.origin).href
+    })
+    router.afterEach(() => {
+      pendingHref = undefined
+    })
+    router.onError(error => {
+      if (isChunkLoadIssue(error))
+        reloadTo(`router: ${(error as any)?.message ?? error}`, pendingHref)
+    })
   }
 
-  const isChunkLoadIssue = (msg: string) => msg.includes('Failed to fetch dynamically imported module')
-    || msg.includes('Importing a module script failed')
-    || msg.includes('Loading chunk')
-    || msg.includes('ChunkLoadError')
+  window.addEventListener('vite:preloadError', event => {
+    // 기본 동작은 오류를 다시 던지는 것이다. 새로고침할 거라 막는다.
+    event.preventDefault()
+    reloadTo(`vite:preloadError: ${(event as any).payload?.message ?? ''}`, pendingHref)
+  })
 
-  window.addEventListener('unhandledrejection', e => {
-    const msg = String((e.reason as any)?.message || e.reason || '')
-    if (isChunkLoadIssue(msg))
-      reloadOnce(`unhandledrejection: ${msg}`)
+  window.addEventListener('unhandledrejection', event => {
+    if (isChunkLoadIssue(event.reason))
+      reloadTo(`unhandledrejection: ${(event.reason as any)?.message ?? event.reason}`, pendingHref)
   })
 
   window.addEventListener(
     'error',
-    e => {
-      const t = e.target as any
-      const url: string | undefined = t?.src || t?.href
+    event => {
+      const target = event.target as any
+      const url: string | undefined = target?.src || target?.href
       if (!url)
         return
 
-      const isAppAsset: boolean = url.includes('/assets/') && (url.endsWith('.js') || url.endsWith('.css'))
+      const isAppAsset = url.includes('/assets/') && (url.endsWith('.js') || url.endsWith('.css'))
 
       if (isAppAsset)
-        reloadOnce(`resource error: ${url}`)
+        reloadTo(`resource error: ${url}`, pendingHref)
     },
     true,
   )
