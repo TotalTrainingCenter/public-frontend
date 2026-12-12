@@ -60,9 +60,13 @@ const mayReload = () => {
   return true
 }
 
-const reloadTo = (reason: string, href?: string) => {
+/**
+ * 쉬는 시간(COOLDOWN_MS) 안이 아니면 새로고침하고 true. 새 판 확인(versionCheck)도 같은 표시를 써서
+ * 둘이 번갈아 새로고침을 되풀이하지 않는다.
+ */
+export const reloadTo = (reason: string, href?: string): boolean => {
   if (!mayReload())
-    return
+    return false
 
   console.warn('[auto-reload]', reason)
 
@@ -70,6 +74,8 @@ const reloadTo = (reason: string, href?: string) => {
     window.location.assign(href)
   else
     window.location.reload()
+
+  return true
 }
 
 export function setupAutoReloadOnStaleAssets(router?: Router) {

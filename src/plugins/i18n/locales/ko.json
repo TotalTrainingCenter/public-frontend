@@ -485,5 +485,10 @@
       "android": "안드로이드",
       "mac": "맥"
     }
+  },
+  "versionCheck": {
+    "available": "새 버전이 있어요",
+    "reload": "새로고침",
+    "dismiss": "닫기"
   }
 }

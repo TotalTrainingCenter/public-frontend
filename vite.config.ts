@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
 import vue from '@vitejs/plugin-vue'
@@ -7,6 +8,7 @@ import Components from 'unplugin-vue-components/vite'
 import { VueRouterAutoImports, getPascalCaseRouteName } from 'unplugin-vue-router'
 import VueRouter from 'unplugin-vue-router/vite'
 import { defineConfig } from 'vite'
+import type { Plugin } from 'vite'
 import VueDevTools from 'vite-plugin-vue-devtools'
 import MetaLayouts from 'vite-plugin-vue-meta-layouts'
 import vuetify from 'vite-plugin-vuetify'
@@ -27,9 +29,41 @@ const deferInitialCss = () => ({
   },
 })
 
+/*
+ * 빌드마다 바뀌는 번호(커밋 + 빌드 시각). 화면이 이 값을 들고 있다가, 탭으로 돌아올 때
+ * dist/version.json 과 견줘 새 판이 올라갔는지 안다(src/@core/utils/versionCheck.ts).
+ * VERSION 파일은 배포가 끝난 뒤에 올라가므로 빌드 때는 직전 번호라 쓰지 않는다.
+ */
+const readCommit = () => {
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+  }
+  catch {
+    return 'unknown'
+  }
+}
+
+const builtAt = new Date().toISOString()
+const commit = readCommit()
+const buildId = `${commit}-${builtAt}`
+
+const versionFile = (): Plugin => ({
+  name: 'version-file',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({
+      type: 'asset',
+      fileName: 'version.json',
+      source: `${JSON.stringify({ build: buildId, commit, builtAt })}\n`,
+    })
+  },
+})
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
+    versionFile(),
+
     // Docs: https://github.com/posva/unplugin-vue-router
     // ℹ️ This plugin should be placed before vue plugin
     VueRouter({
@@ -104,7 +138,10 @@ export default defineConfig({
     deferInitialCss(),
 
   ],
-  define: { 'process.env': {} },
+  define: {
+    'process.env': {},
+    'import.meta.env.VITE_BUILD_ID': JSON.stringify(buildId),
+  },
 
   // 개발 모드는 포트로 프로젝트를 구분하므로 포트가 밀리면 안 된다.
   server: {
