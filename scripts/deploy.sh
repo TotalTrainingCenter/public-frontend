@@ -87,7 +87,7 @@ for arg in "${RSYNC_SSH_ARGS[@]}"; do
 done
 
 # 빈 폴더에 통째로 올린다(빌드 결과는 몇 MB 다). --link-dest 는 크기·시각만 같으면 옛 파일을 재사용해 쓰지 않는다.
-rsync -az --delete -e "$RSYNC_RSH" \
+rsync -az --delete --exclude='.DS_Store' -e "$RSYNC_RSH" \
   "${LOCAL_BUILD_PATH}/" \
   "${REMOTE}:${DEPLOY_NEXT}/"
 
