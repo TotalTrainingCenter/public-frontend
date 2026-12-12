@@ -79,9 +79,9 @@ export const siteConfig = {
       label: 'Mac',
       status: 'available',
       url: 'https://training-center.org/downloads/mac/TTC.dmg',
-      version: '1.0.3',
-      sizeBytes: 92_262_669,
-      sha256: 'cd775bca3e72dd43c40b16032a141c8a6cdffb6c8fe79d97062b5b9373fa053a',
+      version: '1.0.4',
+      sizeBytes: 92_831_153,
+      sha256: 'bf7e2cff2b9f8ce1c14d0f062d9fc17808b17242b0bf30fca7139787051dd941',
     },
 
     android: {
