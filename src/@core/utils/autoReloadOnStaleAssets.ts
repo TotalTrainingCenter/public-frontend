@@ -1,4 +1,5 @@
 import type { Router } from 'vue-router'
+import { isBusy, showBanner } from '@core/utils/versionCheck'
 
 /**
  * 배포 뒤 열어 둔 탭이 지워진 옛 화면 조각(assets)을 부르다 실패하면 한 번 새로고침한다.
@@ -8,6 +9,10 @@ import type { Router } from 'vue-router'
  *
  * 잡는 곳은 네 군데다. 브라우저·경로마다 실패가 나오는 곳이 달라서 하나만 받으면 샌다.
  * 화면을 옮기다 실패하면 지금 주소가 아니라 가려던 주소로 새로 연다.
+ *
+ * 화면을 옮기는 중이 아니면(사진 넣기·신분증 가림·코드 강조처럼 화면 안에서 부른 조각) 쓰던 것이 있을 수 있다.
+ * 그때 쓰는 중(versionCheck 의 isBusy)이면 새로고침하지 않고 "새 버전이 있어 이 기능을 열 수 없다" 띠만 띄운다.
+ * 회원이 저장한 뒤 띠의 새로고침을 누르면 된다. 쓰는 중이 아니면 지금처럼 새로고침한다.
  * - 라우터의 onError: 화면 조각을 못 받으면 여기로 온다.
  * - vite:preloadError: 미리 받기(modulepreload·CSS)가 실패할 때 Vite 가 낸다.
  * - unhandledrejection: 라우터 밖에서 부른 import() 실패.
@@ -39,7 +44,11 @@ const isChunkLoadIssue = (error: unknown) => {
 
 let reloading = false
 
-/** 쉬는 시간 안이 아니면 시각을 적고 true. 저장소를 못 쓰면 한 번만 허용한다. */
+/**
+ * 쉬는 시간 안이 아니면 시각을 적고 true.
+ * 저장소를 못 쓰면(막은 브라우저·샌드박스 iframe) false — 쉬는 시간을 적을 수 없어 깨진 판에서 새로고침이
+ * 끝없이 돈다. 그때는 부르는 쪽이 띠를 띄우고, 새로고침은 사람이 누른다.
+ */
 const mayReload = () => {
   if (reloading)
     return false
@@ -53,7 +62,9 @@ const mayReload = () => {
 
     sessionStorage.setItem(KEY, String(Date.now()))
   }
-  catch {}
+  catch {
+    return false
+  }
 
   reloading = true
 
@@ -85,6 +96,25 @@ export function setupAutoReloadOnStaleAssets(router?: Router) {
    */
   let pendingHref: string | undefined
 
+  /**
+   * 조각을 못 받았을 때 한 곳에서 정한다. 화면을 옮기는 중이면 가려던 주소로 새로 열고(지금 화면은 어차피 떠난다),
+   * 아니면 쓰는 중일 때 띠만 띄운다. 새로고침을 못 했으면(쉬는 시간·저장소 없음) 역시 띠로 넘어간다.
+   * 새로고침했으면 true.
+   */
+  const recover = (reason: string): boolean => {
+    if (!pendingHref && isBusy()) {
+      showBanner('stale')
+
+      return false
+    }
+    if (reloadTo(reason, pendingHref))
+      return true
+
+    showBanner('stale')
+
+    return false
+  }
+
   if (router) {
     router.beforeEach(to => {
       pendingHref = new URL(router.resolve(to).href, window.location.origin).href
@@ -94,19 +124,19 @@ export function setupAutoReloadOnStaleAssets(router?: Router) {
     })
     router.onError(error => {
       if (isChunkLoadIssue(error))
-        reloadTo(`router: ${(error as any)?.message ?? error}`, pendingHref)
+        recover(`router: ${(error as any)?.message ?? error}`)
     })
   }
 
   window.addEventListener('vite:preloadError', event => {
-    // 기본 동작은 오류를 다시 던지는 것이다. 새로고침할 거라 막는다.
-    event.preventDefault()
-    reloadTo(`vite:preloadError: ${(event as any).payload?.message ?? ''}`, pendingHref)
+    // 기본 동작은 오류를 다시 던지는 것이다. 새로고침할 때만 막는다 — 안 할 때는 부른 쪽의 catch 가 받아야 한다.
+    if (recover(`vite:preloadError: ${(event as any).payload?.message ?? ''}`))
+      event.preventDefault()
   })
 
   window.addEventListener('unhandledrejection', event => {
     if (isChunkLoadIssue(event.reason))
-      reloadTo(`unhandledrejection: ${(event.reason as any)?.message ?? event.reason}`, pendingHref)
+      recover(`unhandledrejection: ${(event.reason as any)?.message ?? event.reason}`)
   })
 
   window.addEventListener(
@@ -120,7 +150,7 @@ export function setupAutoReloadOnStaleAssets(router?: Router) {
       const isAppAsset = url.includes('/assets/') && (url.endsWith('.js') || url.endsWith('.css'))
 
       if (isAppAsset)
-        reloadTo(`resource error: ${url}`, pendingHref)
+        recover(`resource error: ${url}`)
     },
     true,
   )

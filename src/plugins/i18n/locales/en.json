@@ -489,6 +489,7 @@
   "versionCheck": {
     "available": "A new version is available",
     "reload": "Reload",
-    "dismiss": "Close"
+    "dismiss": "Close",
+    "stale": "A new version is out, so this feature can't open. Save your work, then refresh."
   }
 }

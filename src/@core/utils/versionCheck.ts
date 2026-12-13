@@ -63,11 +63,13 @@ const isEditable = (element: Element | null) => {
 
 const isShown = (element: Element) => element.getClientRects().length > 0
 
+// 편집기에 사진·영상만 넣은 글도 쓰는 중이다(글자가 없어도).
 const hasText = (element: Element) => element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
   ? !!element.value.trim()
-  : !!element.textContent?.trim()
+  : !!element.textContent?.trim() || !!element.querySelector('img, video')
 
-const isBusy = () => {
+/** 지금 새로고침하면 쓰던 것이 사라지는 상태인지. 옛 조각 실패(autoReloadOnStaleAssets)도 같은 기준을 쓴다. */
+export const isBusy = () => {
   if (isEditable(document.activeElement))
     return true
   if (document.querySelector('.v-overlay--active .v-dialog'))
@@ -103,11 +105,24 @@ const fetchLatestBuild = async (): Promise<string | null> => {
   }
 }
 
-const showBanner = () => {
-  if (document.getElementById(BANNER_ID))
-    return
-
+/**
+ * 위에 새 판 띠를 띄운다. 'stale' 은 옛 판이라 방금 누른 기능을 열지 못했을 때 — 쓰던 것을 저장한 뒤 새로고침하라고 알린다.
+ * 이미 떠 있으면 문구만 바꾼다.
+ */
+export const showBanner = (kind: 'available' | 'stale' = 'available') => {
   const { t } = getI18n().global
+  const message = kind === 'stale' ? t('versionCheck.stale') : t('versionCheck.available')
+
+  const shown = document.getElementById(BANNER_ID)
+  if (shown) {
+    if (kind === 'stale') {
+      const label = shown.querySelector('span')
+      if (label)
+        label.textContent = message
+    }
+
+    return
+  }
 
   const banner = document.createElement('div')
 
@@ -138,7 +153,7 @@ const showBanner = () => {
 
   const text = document.createElement('span')
 
-  text.textContent = t('versionCheck.available')
+  text.textContent = message
 
   const reload = document.createElement('button')
 

@@ -489,6 +489,7 @@
   "versionCheck": {
     "available": "새 버전이 있어요",
     "reload": "새로고침",
-    "dismiss": "닫기"
+    "dismiss": "닫기",
+    "stale": "새 버전이 있어 이 기능을 열 수 없어요. 쓰던 것을 저장한 뒤 새로고침해 주세요."
   }
 }
