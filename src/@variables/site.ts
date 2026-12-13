@@ -71,7 +71,7 @@ export const siteConfig = {
       label: 'iPhone',
       status: 'available',
       url: 'https://apps.apple.com/kr/app/id6823595030',
-      version: '1.0.3',
+      version: '1.0.4',
       minOs: '17.0',
     },
 
