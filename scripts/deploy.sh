@@ -54,10 +54,20 @@ case "$BUILD_DIR" in
 esac
 rm -rf "$LOCAL_BUILD_PATH"
 npm i
+
+# 정책 문서 주소는 운영 주소로 고정한다. 맥의 로컬 .env 에 적힌 개발 주소(localhost:7301)가 그대로 빌드에 들어가
+# 공개 사이트의 정책 링크가 모두 열리지 않은 일이 있었다(2026-12-18). 환경 변수는 .env 파일보다 우선한다.
+export VITE_POLICY_URL="https://policy.training-center.org"
 npm run build
 
 if [[ ! -f "${LOCAL_BUILD_PATH}/index.html" ]]; then
   echo "Build output not found (빌드 실패로 보고 배포하지 않는다): ${LOCAL_BUILD_PATH}/index.html" >&2
+  exit 1
+fi
+
+# 개발 주소가 하나라도 섞였으면 올리지 않는다.
+if grep -rIlE 'https?://(localhost|127\.0\.0\.1|0\.0\.0\.0)(:[0-9]+)' "$LOCAL_BUILD_PATH"; then
+  echo "위 파일에 개발 주소가 들어 있다(배포하지 않는다). .env 의 VITE_ 주소를 확인할 것." >&2
   exit 1
 fi
 
