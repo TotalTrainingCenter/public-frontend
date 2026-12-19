@@ -10,12 +10,13 @@ import { parse, serialize } from 'cookie-es'
  *   공개 사이트 → 가입 화면(auth)으로 넘어가도 이어져야 하므로 네임스페이스 없는 공유 쿠키다(오리진에 묶이는 값이 아니다 —
  *   기억 'ttc-cross-site-cookie-scope'). localStorage 는 오리진마다 따로라 쓰지 않는다.
  * - 가입할 때 auth 가 이 값을 `/v1/account/register` 의 signupChannel 로 보내고, 가입이 끝나면 지운다.
+ * - 'card' 는 명함의 QR 주소다.
  * - 채널 이름 하나만 다룬다. 기기 식별·광고 추적 도구로 보내지 않는다(애널리틱스로 가는 주소는 gtag.ts 가 검색어를 뗀다).
  *
- * public·total·auth 세 프론트가 같은 파일을 쓴다. 고치면 세 곳을 같이, 채널 목록은 백엔드 SignupChannel 과 같이 고친다.
+ * 네 프론트가 같은 파일을 쓴다. 고치면 네 곳을 같이, 채널 목록은 백엔드 SignupChannel 과 같이 고친다.
  */
 
-export const SIGNUP_CHANNELS = ['youtube', 'instagram', 'threads', 'x', 'facebook', 'tiktok', 'naver', 'kakao'] as const
+export const SIGNUP_CHANNELS = ['youtube', 'instagram', 'threads', 'x', 'facebook', 'tiktok', 'naver', 'kakao', 'card'] as const
 export type SignupChannel = typeof SIGNUP_CHANNELS[number]
 
 /** 링크에 붙이는 이름. */
@@ -25,7 +26,7 @@ export const SIGNUP_CHANNEL_PARAM = 'from'
  * 가입 경로를 모으기 시작하는 때 — 처리방침 새 판 시행일 2027-01-01 00:00(한국 시간). 12/2 공지에 '시행일부터 가입 경로 수집,
  * 같은 날부터 쿠키 7일' 로 적혔다(document 771b225). 그 전에는 쿠키를 두지도 읽지도 않는다.
  * 백엔드 운영 설정 '가입 경로 저장'(SIGNUP_CHANNEL_SAVE_ENABLED, 기본 꺼짐)과 함께 쓴다 — 같은 날 대표가 그 스위치를 켠다.
- * 날짜를 바꾸면 세 프론트(public·total·auth)와 그 스위치를 켜는 날을 같이 바꾼다.
+ * 날짜를 바꾸면 이 파일을 쓰는 네 프론트와 그 스위치를 켜는 날을 같이 바꾼다.
  */
 export const SIGNUP_CHANNEL_COLLECT_FROM = Date.parse('2027-01-01T00:00:00+09:00')
 
@@ -34,6 +35,12 @@ export const isCollectingSignupChannel = (now: number = Date.now()): boolean => 
 
 const COOKIE_NAME = 'signupChannel'
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 7
+
+/**
+ * 이 화면이 떠 있는 동안 들고 있는 값. 쿠키가 막힌 브라우저에서도 단추 주소에 표시를 실어([withSignupChannel]) 다음 사이트로 이어지게 한다.
+ * 쿠키와 같은 규칙이다 — 먼저 받은 값을 지키고, 시행일 전에는 두지 않는다.
+ */
+let received: SignupChannel | null = null
 
 const cookieOptions = () => ({
   path: '/',
@@ -60,10 +67,10 @@ export const readSignupChannel = (): SignupChannel | null => {
     return null
 
   try {
-    return normalizeSignupChannel(parse(document.cookie)[COOKIE_NAME])
+    return normalizeSignupChannel(parse(document.cookie)[COOKIE_NAME]) ?? received
   }
   catch {
-    return null
+    return received
   }
 }
 
@@ -73,14 +80,17 @@ export const rememberSignupChannel = (raw: unknown): SignupChannel | null => {
   if (!channel || typeof document === 'undefined' || !isCollectingSignupChannel())
     return channel
 
-  if (!readSignupChannel())
+  if (!readSignupChannel()) {
+    received = channel
     document.cookie = serialize(COOKIE_NAME, channel, { ...cookieOptions(), maxAge: MAX_AGE_SECONDS })
+  }
 
   return channel
 }
 
 /** 가입이 끝나면 지운다. */
 export const clearSignupChannel = () => {
+  received = null
   if (typeof document === 'undefined')
     return
 
