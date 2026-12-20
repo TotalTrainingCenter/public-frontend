@@ -25,7 +25,7 @@ export interface LayoutConfig {
   }
   verticalNav: {
     isVerticalNavCollapsed: boolean
-    defaultNavItemIconProps: unknown
+    defaultNavItemIconProps: Record<string, unknown>
   }
   horizontalNav: {
     type: typeof HorizontalNavType[keyof typeof HorizontalNavType]
@@ -78,7 +78,7 @@ export interface NavLinkProps {
 
 export interface NavLink extends NavLinkProps, Partial<AclProperties> {
   title: string
-  icon?: unknown
+  icon?: Record<string, unknown>
   badgeContent?: string
   badgeClass?: string
   disable?: boolean
@@ -87,7 +87,7 @@ export interface NavLink extends NavLinkProps, Partial<AclProperties> {
 // 👉 Vertical nav group
 export interface NavGroup extends Partial<AclProperties> {
   title: string
-  icon?: unknown
+  icon?: Record<string, unknown>
   badgeContent?: string
   badgeClass?: string
   children: (NavLink | NavGroup)[]

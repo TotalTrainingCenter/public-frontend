@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import type { CustomInputContent, GridColumn } from '@core/types'
+import type { CustomInputContentWithIcon, GridColumn } from '@core/types'
 
 interface Props {
   selectedRadio: string
-  radioContent: CustomInputContent[]
+  radioContent: CustomInputContentWithIcon[]
   gridColumn?: GridColumn
 }
 

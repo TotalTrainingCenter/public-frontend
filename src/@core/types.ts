@@ -24,8 +24,13 @@ export interface CustomInputContent {
   desc?: string
   value: string
   subtitle?: string
-  icon?: string | object
+  icon?: string
   images?: string
+}
+
+// *WithIcon 컴포넌트는 아이콘을 VIcon 속성 묶음(v-bind)으로 받는다.
+export interface CustomInputContentWithIcon extends Omit<CustomInputContent, 'icon'> {
+  icon?: Record<string, unknown>
 }
 
 export interface GridColumn {

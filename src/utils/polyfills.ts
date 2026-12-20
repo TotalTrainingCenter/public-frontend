@@ -88,5 +88,6 @@ if (!globalThis.structuredClone) {
     return cloned
   }
 
-  globalThis.structuredClone = clone
+  // 두 번째 인자(options)가 clone 의 seen 자리로 들어가지 않게 값만 넘긴다.
+  globalThis.structuredClone = <T>(value: T): T => clone(value)
 }

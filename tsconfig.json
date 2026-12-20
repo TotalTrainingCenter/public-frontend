@@ -55,6 +55,9 @@
       "@variables": [
         "./src/@variables"
       ],
+      "vue-router/auto": [
+        "./vue-router-auto.d.ts"
+      ],
       "@variables/*": [
         "./src/@variables/*"
       ],
