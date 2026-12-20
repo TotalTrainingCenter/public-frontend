@@ -20,9 +20,7 @@ declare global {
   const avatarText: typeof import('./src/@core/utils/formatters')['avatarText']
   const betweenValidator: typeof import('./src/@core/utils/validators')['betweenValidator']
   const birthdayValidator: typeof import('./src/@core/utils/validators')['birthdayValidator']
-  const buildEditorPayload: typeof import('./src/utils/editorContent')['buildEditorPayload']
   const captureSignupChannelFromRoute: typeof import('./src/utils/signupChannel')['captureSignupChannelFromRoute']
-  const clearAuthSession: typeof import('./src/utils/authSession')['clearAuthSession']
   const clearSignupChannel: typeof import('./src/utils/signupChannel')['clearSignupChannel']
   const computed: typeof import('vue')['computed']
   const computedAsync: typeof import('@vueuse/core')['computedAsync']
@@ -75,12 +73,12 @@ declare global {
   const getCurrentScope: typeof import('vue')['getCurrentScope']
   const getInformationAttribute: typeof import('./src/@core/utils/helpers')['getInformationAttribute']
   const h: typeof import('vue')['h']
-  const hasAuthSession: typeof import('./src/utils/authSession')['hasAuthSession']
   const hexToRgb: typeof import('./src/@core/utils/colorConverter')['hexToRgb']
   const ignorableWatch: typeof import('@vueuse/core')['ignorableWatch']
   const inject: typeof import('vue')['inject']
   const injectLocal: typeof import('@vueuse/core')['injectLocal']
   const integerValidator: typeof import('./src/@core/utils/validators')['integerValidator']
+  const isBusy: typeof import('./src/@core/utils/versionCheck')['isBusy']
   const isCollectingSignupChannel: typeof import('./src/utils/signupChannel')['isCollectingSignupChannel']
   const isDefined: typeof import('@vueuse/core')['isDefined']
   const isEmpty: typeof import('./src/@core/utils/helpers')['isEmpty']
@@ -92,12 +90,10 @@ declare global {
   const isReadonly: typeof import('vue')['isReadonly']
   const isRef: typeof import('vue')['isRef']
   const isSafeTrainingCenterUrl: typeof import('./src/utils/browser')['isSafeTrainingCenterUrl']
-  const isSameEditorContent: typeof import('./src/utils/editorContent')['isSameEditorContent']
   const isToday: typeof import('./src/@core/utils/helpers')['isToday']
   const isTrainingCenterHost: typeof import('./src/utils/browser')['isTrainingCenterHost']
   const kFormatter: typeof import('./src/@core/utils/formatters')['kFormatter']
   const lengthValidator: typeof import('./src/@core/utils/validators')['lengthValidator']
-  const loadDaumPostcode: typeof import('./src/utils/daumPostcode')['loadDaumPostcode']
   const logicAnd: typeof import('@vueuse/math')['logicAnd']
   const logicNot: typeof import('@vueuse/math')['logicNot']
   const logicOr: typeof import('@vueuse/math')['logicOr']
@@ -110,7 +106,6 @@ declare global {
   const markRaw: typeof import('vue')['markRaw']
   const navigateAfterAuth: typeof import('./src/utils/browser')['navigateAfterAuth']
   const nextTick: typeof import('vue')['nextTick']
-  const normalizeEditorContent: typeof import('./src/utils/editorContent')['normalizeEditorContent']
   const normalizeSignupChannel: typeof import('./src/utils/signupChannel')['normalizeSignupChannel']
   const onActivated: typeof import('vue')['onActivated']
   const onBeforeMount: typeof import('vue')['onBeforeMount']
@@ -160,9 +155,10 @@ declare global {
   const refWithControl: typeof import('@vueuse/core')['refWithControl']
   const regexValidator: typeof import('./src/@core/utils/validators')['regexValidator']
   const registerPlugins: typeof import('./src/@core/utils/plugins')['registerPlugins']
+  const registerUpdateBlocker: typeof import('./src/@core/utils/versionCheck')['registerUpdateBlocker']
+  const reloadTo: typeof import('./src/@core/utils/autoReloadOnStaleAssets')['reloadTo']
   const rememberSignupChannel: typeof import('./src/utils/signupChannel')['rememberSignupChannel']
   const reportAdblockTallyOncePerDay: typeof import('./src/utils/adblockTally')['reportAdblockTallyOncePerDay']
-  const requestNotificationPermission: typeof import('./src/utils/firebaseUtils')['requestNotificationPermission']
   const requiredValidator: typeof import('./src/@core/utils/validators')['requiredValidator']
   const resolveComponent: typeof import('vue')['resolveComponent']
   const resolveRef: typeof import('@vueuse/core')['resolveRef']
@@ -172,9 +168,11 @@ declare global {
   const setActivePinia: typeof import('pinia')['setActivePinia']
   const setMapStoreSuffix: typeof import('pinia')['setMapStoreSuffix']
   const setupAutoReloadOnStaleAssets: typeof import('./src/@core/utils/autoReloadOnStaleAssets')['setupAutoReloadOnStaleAssets']
+  const setupVersionCheck: typeof import('./src/@core/utils/versionCheck')['setupVersionCheck']
   const shallowReactive: typeof import('vue')['shallowReactive']
   const shallowReadonly: typeof import('vue')['shallowReadonly']
   const shallowRef: typeof import('vue')['shallowRef']
+  const showBanner: typeof import('./src/@core/utils/versionCheck')['showBanner']
   const stabilizeBrowser: typeof import('./src/utils/browser')['stabilizeBrowser']
   const storeToRefs: typeof import('pinia')['storeToRefs']
   const syncRef: typeof import('@vueuse/core')['syncRef']
@@ -182,7 +180,6 @@ declare global {
   const templateRef: typeof import('@vueuse/core')['templateRef']
   const throttledRef: typeof import('@vueuse/core')['throttledRef']
   const throttledWatch: typeof import('@vueuse/core')['throttledWatch']
-  const toEditorPayload: typeof import('./src/utils/editorContent')['toEditorPayload']
   const toRaw: typeof import('vue')['toRaw']
   const toReactive: typeof import('@vueuse/core')['toReactive']
   const toRef: typeof import('vue')['toRef']
@@ -202,7 +199,6 @@ declare global {
   const useAbs: typeof import('@vueuse/math')['useAbs']
   const useActiveElement: typeof import('@vueuse/core')['useActiveElement']
   const useAnimate: typeof import('@vueuse/core')['useAnimate']
-  const useApi: typeof import('./src/composables/useApi')['useApi']
   const useArrayDifference: typeof import('@vueuse/core')['useArrayDifference']
   const useArrayEvery: typeof import('@vueuse/core')['useArrayEvery']
   const useArrayFilter: typeof import('@vueuse/core')['useArrayFilter']
@@ -369,6 +365,7 @@ declare global {
   const useToggle: typeof import('@vueuse/core')['useToggle']
   const useTransition: typeof import('@vueuse/core')['useTransition']
   const useTrunc: typeof import('@vueuse/math')['useTrunc']
+  const useUpdateBlocker: typeof import('./src/@core/utils/versionCheck')['useUpdateBlocker']
   const useUrlSearchParams: typeof import('@vueuse/core')['useUrlSearchParams']
   const useUserMedia: typeof import('@vueuse/core')['useUserMedia']
   const useVModel: typeof import('@vueuse/core')['useVModel']
@@ -485,6 +482,7 @@ declare module 'vue' {
     readonly inject: UnwrapRef<typeof import('vue')['inject']>
     readonly injectLocal: UnwrapRef<typeof import('@vueuse/core')['injectLocal']>
     readonly integerValidator: UnwrapRef<typeof import('./src/@core/utils/validators')['integerValidator']>
+    readonly isBusy: UnwrapRef<typeof import('./src/@core/utils/versionCheck')['isBusy']>
     readonly isCollectingSignupChannel: UnwrapRef<typeof import('./src/utils/signupChannel')['isCollectingSignupChannel']>
     readonly isDefined: UnwrapRef<typeof import('@vueuse/core')['isDefined']>
     readonly isEmpty: UnwrapRef<typeof import('./src/@core/utils/helpers')['isEmpty']>
@@ -561,6 +559,8 @@ declare module 'vue' {
     readonly refWithControl: UnwrapRef<typeof import('@vueuse/core')['refWithControl']>
     readonly regexValidator: UnwrapRef<typeof import('./src/@core/utils/validators')['regexValidator']>
     readonly registerPlugins: UnwrapRef<typeof import('./src/@core/utils/plugins')['registerPlugins']>
+    readonly registerUpdateBlocker: UnwrapRef<typeof import('./src/@core/utils/versionCheck')['registerUpdateBlocker']>
+    readonly reloadTo: UnwrapRef<typeof import('./src/@core/utils/autoReloadOnStaleAssets')['reloadTo']>
     readonly rememberSignupChannel: UnwrapRef<typeof import('./src/utils/signupChannel')['rememberSignupChannel']>
     readonly reportAdblockTallyOncePerDay: UnwrapRef<typeof import('./src/utils/adblockTally')['reportAdblockTallyOncePerDay']>
     readonly requiredValidator: UnwrapRef<typeof import('./src/@core/utils/validators')['requiredValidator']>
@@ -572,9 +572,11 @@ declare module 'vue' {
     readonly setActivePinia: UnwrapRef<typeof import('pinia')['setActivePinia']>
     readonly setMapStoreSuffix: UnwrapRef<typeof import('pinia')['setMapStoreSuffix']>
     readonly setupAutoReloadOnStaleAssets: UnwrapRef<typeof import('./src/@core/utils/autoReloadOnStaleAssets')['setupAutoReloadOnStaleAssets']>
+    readonly setupVersionCheck: UnwrapRef<typeof import('./src/@core/utils/versionCheck')['setupVersionCheck']>
     readonly shallowReactive: UnwrapRef<typeof import('vue')['shallowReactive']>
     readonly shallowReadonly: UnwrapRef<typeof import('vue')['shallowReadonly']>
     readonly shallowRef: UnwrapRef<typeof import('vue')['shallowRef']>
+    readonly showBanner: UnwrapRef<typeof import('./src/@core/utils/versionCheck')['showBanner']>
     readonly stabilizeBrowser: UnwrapRef<typeof import('./src/utils/browser')['stabilizeBrowser']>
     readonly storeToRefs: UnwrapRef<typeof import('pinia')['storeToRefs']>
     readonly syncRef: UnwrapRef<typeof import('@vueuse/core')['syncRef']>
@@ -767,6 +769,7 @@ declare module 'vue' {
     readonly useToggle: UnwrapRef<typeof import('@vueuse/core')['useToggle']>
     readonly useTransition: UnwrapRef<typeof import('@vueuse/core')['useTransition']>
     readonly useTrunc: UnwrapRef<typeof import('@vueuse/math')['useTrunc']>
+    readonly useUpdateBlocker: UnwrapRef<typeof import('./src/@core/utils/versionCheck')['useUpdateBlocker']>
     readonly useUrlSearchParams: UnwrapRef<typeof import('@vueuse/core')['useUrlSearchParams']>
     readonly useUserMedia: UnwrapRef<typeof import('@vueuse/core')['useUserMedia']>
     readonly useVModel: UnwrapRef<typeof import('@vueuse/core')['useVModel']>
