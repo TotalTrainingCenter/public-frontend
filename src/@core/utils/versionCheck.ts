@@ -72,7 +72,7 @@ const hasText = (element: Element) => element instanceof HTMLInputElement || ele
 export const isBusy = () => {
   if (isEditable(document.activeElement))
     return true
-  if (document.querySelector('.v-overlay--active .v-dialog'))
+  if (document.querySelector('.v-dialog.v-overlay--active'))
     return true
 
   // 포커스를 옮겼어도 적어 둔 글이 남아 있으면 지우지 않는다(검색 칸에 남은 글도 같이 걸리지만 띠로 넘어갈 뿐이다).
