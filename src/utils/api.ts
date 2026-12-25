@@ -1,3 +1,4 @@
+import { parse } from 'cookie-es'
 import { ofetch } from 'ofetch'
 import { getI18n } from '@/plugins/i18n'
 
@@ -15,7 +16,10 @@ export const $api = ofetch.create({
     const cookieExpired = useCookie<boolean>('expired')
 
     if ([401, 403].includes(response.status)) {
-      cookieExpired.value = true
+      // 다른 탭에서 새로 로그인했으면 만료로 표시하지 않는다. 표시는 모든 탭이 함께 써서 그 로그인까지 풀린다.
+      const shared = parse(document.cookie).accessToken
+      if (!shared || shared === useCookie('accessToken').value)
+        cookieExpired.value = true
     }
     else {
       // eslint-disable-next-line no-alert
