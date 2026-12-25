@@ -21,7 +21,7 @@ export const siteConfig = {
   shortName: 'TTC',
   slogan: '일상을 루틴으로, 일상을 훈련으로',
   description:
-    '종합 훈련 센터는 일상 속 행동과 습관을 활동 주제로 제시하고, 수행 후 기록하고 인증받는 기록형 커뮤니티 플랫폼입니다.',
+    '혼자서는 무너지는 습관, 사람이 매일 직접 확인해 드립니다. 종합 훈련 센터는 활동을 골라 하고 인증하면 사람이 직접 보고 판정하는 습관 관리 구독 서비스입니다.',
 
   /** 공개 사이트 정본 주소 (apex). www 는 여기로 301. */
   url: env('VITE_SITE_URL') || 'https://training-center.org',
