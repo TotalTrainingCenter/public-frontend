@@ -25,7 +25,7 @@ useSeo({
     '@context': 'https://schema.org',
     '@type': 'Service',
     'name': t('member.title'),
-    'serviceType': t('site.description'),
+    'serviceType': t('site.serviceType'),
     'url': `${siteConfig.url}/membership`,
     'provider': { '@id': organizationId },
     'areaServed': { '@type': 'Country', 'name': 'KR' },

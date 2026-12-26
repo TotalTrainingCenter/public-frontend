@@ -4,16 +4,16 @@
     "goalHeading": "Where this is going",
     "goalP1": "We develop activities that improve your own habits and also ones that help vulnerable groups. Proposals are welcome from individuals, companies, schools and public institutions alike.",
     "goalP2": "Rather than betting on one technology, we run several ventures together, tie them to the platform to form an ecosystem, and aim further: to build a village.",
-    "lead": "Everyday life into routine, routine into training.",
+    "lead": "Habits fall apart when you go it alone. A real person checks yours every day.",
     "linkPost": "for the actual list of activities.",
     "linkPre": "for the full flow, and",
-    "seoDesc": "Total Training Center is a record-based community platform: it suggests everyday actions as activities, then you log them and get them verified. See how it differs from a habit app.",
+    "seoDesc": "Habits fall apart when you go it alone. At Total Training Center, a real person checks yours every day. See how it differs from a habit app.",
     "title": "About",
     "whatHeading": "What it is",
     "whatP1a": "Total Training Center gathers everyday actions and habits into topics, breaks each topic into specific activities, and has you log and verify them after you do them. It is a",
     "whatP1b": ".",
     "whatP1c": "There are currently {activities} activities across {groups} topics, and we keep developing more.",
-    "whatStrong": "record-based community platform",
+    "whatStrong": "subscription service for keeping habits",
     "whyHeading": "Why we built it",
     "whyP1": "Some people find daily life dull. Some say it is not much fun. Far more have something they want to do but never get past the third day. It is not a lack of willpower: deciding what to do uses up the energy, and nothing remains once it is done.",
     "whyP2": "Total Training Center takes care of both. You pick what to do from a list that is already organized, and what you did stays as verified proof. That record becomes the reason to keep going tomorrow."
@@ -134,7 +134,7 @@
     "faqHeadingB": "questions",
     "faqLead": "If your question is not answered here, get in touch any time.",
     "heroAlt": "Total Training Center activity list screen",
-    "heroLine1": "A platform that turns everyday actions and habits into activities you carry out, log, and get verified.",
+    "heroLine1": "Habits fall apart when you go it alone. A real person checks yours every day.",
     "heroLine2": "{groups} topics and {activities} activities are ready right now.",
     "heroTrial": "LVL.0 is free for 7 days. Try it before you decide.",
     "pricingAll": "See all plans",
@@ -353,8 +353,9 @@
     "youth": "Youth Protection Policy"
   },
   "site": {
-    "description": "Total Training Center is a record-based community platform: everyday actions and habits become activities you carry out, log and get verified.",
+    "description": "Habits fall apart when you go it alone. At Total Training Center you pick an activity, do it and submit proof, and a real person reviews it. A subscription service for keeping habits.",
     "name": "Total Training Center",
+    "serviceType": "Subscription service for keeping habits",
     "slogan": "Turn everyday life into a routine, and routine into training"
   },
   "sns": {
